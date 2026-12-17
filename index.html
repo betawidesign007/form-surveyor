@@ -1,0 +1,2010 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Form Survei Mustahik</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['"Plus Jakarta Sans"', "system-ui", "sans-serif"],
+            },
+          },
+        },
+      };
+    </script>
+    <style>
+      body {
+        font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+      }
+      .step-panel {
+        animation: fadeSlideIn 0.25s ease-out;
+      }
+      @keyframes fadeSlideIn {
+        from {
+          opacity: 0;
+          transform: translateY(8px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      /* Custom scrollbar for step pills */
+      .no-scrollbar::-webkit-scrollbar {
+        display: none;
+      }
+      .no-scrollbar {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+      }
+      .field-error {
+        border-color: #ef4444 !important;
+        background-color: #fef2f2 !important;
+      }
+    </style>
+  </head>
+  <body
+    class="bg-slate-50 min-h-screen text-slate-800 pb-28 antialiased selection:bg-emerald-200 selection:text-emerald-900"
+  >
+    <!-- Header -->
+    <header
+      class="bg-gradient-to-r from-emerald-800 via-emerald-700 to-teal-700 text-white sticky top-0 z-30 shadow-lg"
+    >
+      <div class="max-w-2xl mx-auto px-4 pt-3.5 pb-3">
+        <div class="flex justify-between items-center gap-3">
+          <div class="flex items-center gap-3">
+            <div
+              class="w-10 h-10 rounded-xl bg-white/15 backdrop-blur-sm border border-white/20 flex items-center justify-center shrink-0"
+            >
+              <svg
+                class="w-5 h-5 text-emerald-100"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                />
+              </svg>
+            </div>
+            <div>
+              <h1
+                class="font-bold text-base sm:text-lg tracking-tight leading-tight"
+              >
+                Survei Mustahik
+              </h1>
+              <p
+                id="stepSubtitle"
+                class="text-xs text-emerald-100/90 font-medium"
+              >
+                Bagian 1 dari 6
+              </p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button
+              type="button"
+              id="configBtn"
+              onclick="openConfigModal()"
+              title="Pengaturan URL Google Apps Script"
+              class="p-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-emerald-50 transition flex items-center gap-1.5 text-xs font-medium"
+            >
+              <svg
+                class="w-4 h-4"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"
+                />
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+                />
+              </svg>
+              <span class="hidden sm:inline">Apps Script</span>
+            </button>
+            <span
+              id="progressBadge"
+              class="bg-amber-400 text-emerald-950 text-xs font-bold px-2.5 py-1 rounded-full shadow-sm"
+            >
+              17%
+            </span>
+          </div>
+        </div>
+
+        <!-- Step Indicator Pills -->
+        <div
+          id="stepPills"
+          class="flex gap-1.5 mt-3 overflow-x-auto no-scrollbar pb-0.5"
+        ></div>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="w-full bg-emerald-950/50 h-1.5">
+        <div
+          id="progressBar"
+          class="bg-gradient-to-r from-amber-300 to-amber-400 h-1.5 transition-all duration-300 ease-out"
+          style="width: 16.6%"
+        ></div>
+      </div>
+    </header>
+
+    <!-- Main Form -->
+    <main class="max-w-2xl mx-auto p-4 sm:py-6">
+      <!-- Warning if SCRIPT_URL is not configured -->
+      <div
+        id="urlWarningBanner"
+        class="hidden mb-4 bg-amber-50 border border-amber-200 rounded-2xl p-4 flex items-start gap-3 shadow-sm"
+      >
+        <div
+          class="w-8 h-8 rounded-lg bg-amber-100 text-amber-600 flex items-center justify-center shrink-0 mt-0.5"
+        >
+          <svg
+            class="w-5 h-5"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
+            />
+          </svg>
+        </div>
+        <div class="flex-1 text-xs sm:text-sm text-amber-900">
+          <p class="font-bold">URL Google Apps Script belum diatur!</p>
+          <p class="text-amber-700 mt-0.5">
+            Data belum bisa disimpan ke Google Spreadsheet sebelum URL Web App
+            diisi.
+          </p>
+          <button
+            type="button"
+            onclick="openConfigModal()"
+            class="mt-2 inline-flex items-center gap-1 font-semibold text-amber-800 underline hover:text-amber-950"
+          >
+            Atur URL &amp; Lihat Panduan Apps Script &rarr;
+          </button>
+        </div>
+      </div>
+
+      <!-- Error Alert -->
+      <div
+        id="formErrorAlert"
+        class="hidden mb-4 bg-red-50 border border-red-200 text-red-800 rounded-2xl p-4 text-sm flex items-start gap-3 shadow-sm"
+      >
+        <svg
+          class="w-5 h-5 text-red-500 shrink-0 mt-0.5"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+          />
+        </svg>
+        <div class="flex-1">
+          <p class="font-semibold" id="formErrorTitle">
+            Periksa kembali isian Anda
+          </p>
+          <p class="text-red-700 text-xs mt-0.5" id="formErrorMsg"></p>
+        </div>
+        <button
+          type="button"
+          onclick="hideErrorAlert()"
+          class="text-red-400 hover:text-red-600 font-bold"
+        >
+          &times;
+        </button>
+      </div>
+
+      <form id="surveyForm" novalidate>
+        <div id="formStepsContainer"></div>
+
+        <!-- Navigasi Bawah -->
+        <div
+          class="fixed bottom-0 left-0 right-0 bg-white/90 backdrop-blur-md border-t border-slate-200 px-4 py-3 z-30 shadow-[0_-4px_20px_rgba(0,0,0,0.06)]"
+        >
+          <div class="max-w-2xl mx-auto flex items-center gap-3">
+            <button
+              type="button"
+              id="prevBtn"
+              onclick="changeStep(-1)"
+              class="hidden w-1/3 py-3 px-4 rounded-xl border border-slate-300 font-semibold text-slate-700 bg-white hover:bg-slate-50 active:scale-[0.98] transition flex items-center justify-center gap-1.5 text-sm"
+            >
+              <svg
+                class="w-4 h-4"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M15 19l-7-7 7-7"
+                />
+              </svg>
+              Sebelumnya
+            </button>
+
+            <button
+              type="button"
+              id="nextBtn"
+              onclick="changeStep(1)"
+              class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-semibold shadow-md shadow-emerald-600/20 transition flex items-center justify-center gap-1.5 text-sm"
+            >
+              Selanjutnya
+              <svg
+                class="w-4 h-4"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M9 5l7 7-7 7"
+                />
+              </svg>
+            </button>
+
+            <button
+              type="submit"
+              id="submitBtn"
+              class="hidden w-2/3 py-3 px-4 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 active:scale-[0.99] text-white font-semibold shadow-md shadow-emerald-600/25 transition flex items-center justify-center gap-2 text-sm disabled:opacity-60 disabled:cursor-not-allowed"
+            >
+              <svg
+                id="submitIcon"
+                class="w-4 h-4"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M5 13l4 4L19 7"
+                />
+              </svg>
+              <svg
+                id="submitSpinner"
+                class="hidden w-4 h-4 animate-spin"
+                fill="none"
+                viewBox="0 0 24 24"
+              >
+                <circle
+                  class="opacity-25"
+                  cx="12"
+                  cy="12"
+                  r="10"
+                  stroke="currentColor"
+                  stroke-width="4"
+                ></circle>
+                <path
+                  class="opacity-75"
+                  fill="currentColor"
+                  d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                ></path>
+              </svg>
+              <span id="submitBtnText">Kirim Data Survei</span>
+            </button>
+          </div>
+        </div>
+      </form>
+
+      <!-- Layar Sukses -->
+      <div
+        id="successScreen"
+        class="hidden bg-white rounded-3xl shadow-lg border border-slate-100 p-8 text-center mt-6 step-panel"
+      >
+        <div
+          class="w-20 h-20 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-5 shadow-inner"
+        >
+          <svg
+            class="w-10 h-10"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2.5"
+              d="M5 13l4 4L19 7"
+            />
+          </svg>
+        </div>
+        <h2 class="text-2xl font-bold text-slate-800 mb-2">
+          Data Berhasil Disimpan!
+        </h2>
+        <p class="text-sm text-slate-600 mb-2 max-w-md mx-auto">
+          Data survei responden
+          <span
+            id="successRespondenName"
+            class="font-semibold text-slate-800"
+          ></span>
+          telah berhasil dikirim ke Google Spreadsheet.
+        </p>
+        <p id="successTimestamp" class="text-xs text-slate-400 mb-7"></p>
+        <button
+          type="button"
+          onclick="resetSurvey()"
+          class="w-full sm:w-auto px-8 py-3.5 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-semibold rounded-xl shadow-md shadow-emerald-600/20 transition inline-flex items-center justify-center gap-2"
+        >
+          <svg
+            class="w-4 h-4"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M12 4v16m8-8H4"
+            />
+          </svg>
+          Input Responden Baru
+        </button>
+      </div>
+    </main>
+
+    <!-- Modal Pengaturan Google Apps Script -->
+    <div
+      id="configModal"
+      class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4"
+    >
+      <div
+        class="bg-white rounded-2xl shadow-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 space-y-4"
+      >
+        <div
+          class="flex justify-between items-center border-b border-slate-100 pb-3"
+        >
+          <h3 class="font-bold text-lg text-slate-800">
+            Pengaturan Google Apps Script
+          </h3>
+          <button
+            type="button"
+            onclick="closeConfigModal()"
+            class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-500 flex items-center justify-center text-xl"
+          >
+            &times;
+          </button>
+        </div>
+
+        <div>
+          <label class="block text-sm font-semibold text-slate-700 mb-1.5"
+            >URL Web App Apps Script</label
+          >
+          <input
+            type="url"
+            id="modalScriptUrl"
+            placeholder="https://script.google.com/macros/s/.../exec"
+            class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 focus:outline-none"
+          />
+          <p class="text-xs text-slate-500 mt-1.5">
+            Disimpan di browser ini (atau Anda bisa langsung mengisi variabel
+            <code class="bg-slate-100 px-1 rounded">SCRIPT_URL</code> di dalam
+            file HTML).
+          </p>
+        </div>
+
+        <div
+          class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-2 text-xs text-slate-700"
+        >
+          <p class="font-bold text-slate-800">
+            Checklist agar bisa menyimpan ke Google Sheets:
+          </p>
+          <ol class="list-decimal list-inside space-y-1">
+            <li>
+              Di Google Apps Script, gunakan fungsi
+              <code class="bg-slate-200 px-1 rounded">doPost(e)</code> yang
+              membaca
+              <code class="bg-slate-200 px-1 rounded">e.parameter</code>.
+            </li>
+            <li>
+              Klik <strong>Deploy &rarr; New deployment &rarr; Web app</strong>.
+            </li>
+            <li>
+              Set <em>Execute as</em>: <strong>Me</strong>, dan
+              <em>Who has access</em>: <strong>Anyone</strong> (Siapa saja).
+            </li>
+            <li>
+              Pastikan baris pertama (Header) di Sheet sesuai nama field, atau
+              pakai skrip otomatis di bawah ini.
+            </li>
+          </ol>
+        </div>
+
+        <div>
+          <div class="flex justify-between items-center mb-1.5">
+            <span class="text-xs font-semibold text-slate-700"
+              >Contoh Kode
+              <code class="bg-slate-100 px-1 rounded">Code.gs</code></span
+            >
+            <button
+              type="button"
+              onclick="copyGasCode()"
+              id="copyGasBtn"
+              class="text-xs font-semibold text-emerald-600 hover:text-emerald-700"
+            >
+              Salin Kode
+            </button>
+          </div>
+          <pre
+            id="gasCodeSample"
+            class="bg-slate-900 text-slate-100 text-[11px] p-3 rounded-xl overflow-x-auto leading-relaxed"
+          >
+function doPost(e) {
+  try {
+    var ss = SpreadsheetApp.getActiveSpreadsheet();
+    var sheet = ss.getSheets()[0];
+    var params = e.parameter;
+    var headers = sheet.getRange(1, 1, 1, Math.max(sheet.getLastColumn(), 1)).getValues()[0];
+
+    if (headers[0] === '') {
+      headers = ['Timestamp'].concat(Object.keys(params));
+      sheet.getRange(1, 1, 1, headers.length).setValues([headers]);
+    }
+
+    var row = headers.map(function(h) {
+      if (h === 'Timestamp') return new Date();
+      return params[h] || '';
+    });
+
+    sheet.appendRow(row);
+    return ContentService
+      .createTextOutput(JSON.stringify({ result: 'success' }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService
+      .createTextOutput(JSON.stringify({ result: 'error', error: err.toString() }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}</pre
+          >
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+          <button
+            type="button"
+            onclick="closeConfigModal()"
+            class="px-4 py-2 rounded-xl border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+          >
+            Tutup
+          </button>
+          <button
+            type="button"
+            onclick="saveConfigUrl()"
+            class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold"
+          >
+            Simpan URL
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // GANTI DENGAN URL APLIKASI WEB DARI APPS SCRIPT ANDA
+      const DEFAULT_SCRIPT_URL =
+        "https://script.google.com/macros/s/AKfycbynGJqIuA_UpygCNcUO2125XW-PDkKMB-X3QUf2F9xMfQSYfEC0VtaTnH2uG4SI5GouEw/exec";
+      const STORAGE_URL_KEY = "mustahik_script_url";
+      const STORAGE_DRAFT_KEY = "mustahik_survey_draft";
+
+      function getScriptUrl() {
+        const saved = localStorage.getItem(STORAGE_URL_KEY);
+        if (saved && saved.startsWith("http")) return saved;
+        return DEFAULT_SCRIPT_URL;
+      }
+
+      const OPTS_YT = ["Ya", "Tidak"];
+      const OPTS_PEDULI = [
+        "Sangat tidak peduli",
+        "Tidak peduli",
+        "Kurang peduli",
+        "Peduli",
+        "Sangat peduli",
+      ];
+      const OPTS_PERCAYA = [
+        "Sangat tidak percaya",
+        "Tidak percaya",
+        "Kurang Percaya",
+        "Percaya",
+        "Sangat Percaya",
+      ];
+
+      const SECTIONS = [
+        {
+          shortTitle: "Identitas",
+          title: "1. Identitas Responden & Keluarga",
+          desc: "Data diri responden, kepala keluarga, dan kondisi ekonomi dasar.",
+          fields: [
+            {
+              name: "Asnaf",
+              type: "select",
+              req: true,
+              opts: [
+                "Fakir",
+                "Miskin",
+                "Amil",
+                "Muallaf",
+                "Riqab",
+                "Gharimin",
+                "Fisabilillah",
+                "Ibnu Sabil",
+              ],
+            },
+            {
+              name: "Nama Responden",
+              type: "text",
+              req: true,
+              maxL: 150,
+              ph: "Nama lengkap sesuai KTP",
+            },
+            {
+              name: "NIK",
+              type: "text",
+              req: true,
+              pat: "\\d{16}",
+              maxL: 16,
+              mode: "numeric",
+              ph: "16 digit NIK",
+            },
+            {
+              name: "Tahun Lahir",
+              type: "number",
+              req: true,
+              min: 1920,
+              max: 2026,
+              ph: "Contoh: 1990",
+            },
+            {
+              name: "Jenis Kelamin",
+              type: "select",
+              req: true,
+              opts: ["L", "P"],
+            },
+            {
+              name: "No. Handphone",
+              type: "tel",
+              req: true,
+              pat: "\\d{8,14}",
+              mode: "tel",
+              ph: "Contoh: 081234567890",
+            },
+            { name: "Email", type: "email", req: true, ph: "nama@example.com" },
+            {
+              name: "Kepala Keluarga",
+              type: "select",
+              req: true,
+              opts: OPTS_YT,
+              id: "isKK",
+            },
+            {
+              name: "Nama Kepala Keluarga",
+              type: "text",
+              kkCond: true,
+              ph: "Wajib jika bukan Kepala Keluarga",
+            },
+            {
+              name: "Jenis Kelamin Kepala Keluarga",
+              type: "select",
+              kkCond: true,
+              opts: ["L", "P"],
+            },
+            {
+              name: "Tahun Lahir Kepala Keluarga",
+              type: "number",
+              kkCond: true,
+              min: 1920,
+              max: 2026,
+              ph: "Contoh: 1985",
+            },
+            {
+              name: "Jumlah Anggota Keluarga",
+              type: "number",
+              req: true,
+              min: 1,
+              max: 30,
+              ph: "1 - 30",
+            },
+            {
+              name: "Pendapatan Awal",
+              type: "number",
+              min: 0,
+              currency: true,
+              ph: "Contoh: 1000000",
+            },
+            {
+              name: "Pendapatan Saat Ini",
+              type: "number",
+              min: 0,
+              currency: true,
+              ph: "Contoh: 1800000",
+            },
+            {
+              name: "Usaha Saat Ini",
+              type: "text",
+              ph: "Contoh: Warung Sembako",
+            },
+            { name: "Tabungan", type: "select", opts: OPTS_YT },
+          ],
+        },
+        {
+          shortTitle: "Alamat",
+          title: "2. Alamat Domisili",
+          desc: "Lokasi tempat tinggal responden saat ini.",
+          fields: [
+            {
+              name: "Desa / Kelurahan",
+              type: "text",
+              req: true,
+              ph: "Contoh: Pabaton",
+            },
+            {
+              name: "Kecamatan",
+              type: "text",
+              req: true,
+              ph: "Contoh: Bogor Tengah",
+            },
+            {
+              name: "Kabupaten / Kota",
+              type: "text",
+              req: true,
+              ph: "Contoh: Kota Bogor",
+            },
+            {
+              name: "Provinsi",
+              type: "text",
+              req: true,
+              ph: "Contoh: Jawa Barat",
+            },
+            {
+              name: "Kode Pos",
+              type: "text",
+              pat: "\\d{5}",
+              maxL: 5,
+              mode: "numeric",
+              ph: "5 digit kode pos",
+            },
+            {
+              name: "Alamat Lengkap",
+              type: "textarea",
+              req: true,
+              ph: "Jalan, RT/RW, nomor rumah",
+            },
+          ],
+        },
+        {
+          shortTitle: "Program",
+          title: "3. Program & Pendampingan (100 - 200)",
+          desc: "Informasi program zakat dan intensitas pendampingan.",
+          fields: [
+            {
+              name: "101. Bidang Program Mustahik",
+              type: "checkbox",
+              req: true,
+              opts: [
+                "Ekonomi",
+                "Kemanusiaan",
+                "Pendidikan",
+                "Kesehatan",
+                "Dakwah dan Advokasi",
+              ],
+            },
+            {
+              name: "102. Nama Program yang diterima mustahik (misalnya : Lumbung Pangan/Beasiswa/RLHB)",
+              type: "text",
+              req: true,
+              ph: "Contoh: Lumbung Pangan",
+            },
+            {
+              name: "103. Apakah sebelum menerima zakat mustahik sudah memiliki usaha/pekerjaan?",
+              type: "select",
+              req: true,
+              opts: OPTS_YT,
+            },
+            {
+              name: "104. Apakah usaha mustahik masih berjalan hingga saat ini? (pertanyaan untuk program bidang ekonomi, selain bidang ekonomi pilih tidak)",
+              type: "select",
+              req: true,
+              opts: OPTS_YT,
+            },
+            {
+              name: "105. Berapakah keuntungan/profit usaha per bulan? (pertanyaan untuk mustahik bidang ekonomi, selain bidang ekonomi tuliskasn 0)",
+              type: "number",
+              req: true,
+              min: 0,
+              currency: true,
+              ph: "Isi 0 jika non-ekonomi",
+            },
+            {
+              name: "106. Kapan pertama kali keluarga mustahik menerima bantuan zakat?",
+              type: "date",
+              req: true,
+            },
+            {
+              name: "107. Selama ini, sudah berapa kali keluarga mustahik menerima bantuan zakat? (gabungan berbagai bidang program)",
+              type: "number",
+              req: true,
+              min: 1,
+              ph: "Contoh: 2",
+            },
+            {
+              name: "108. Siapakah Anggota Keluarga yang menerima bantuan zakat?",
+              type: "select",
+              req: true,
+              opts: [
+                "Ayah",
+                "Ibu",
+                "Anak",
+                "Lainnya (menantu, cucu, orangtua, mertua, atau famili lain)",
+              ],
+            },
+            {
+              name: "201. Pembinaan Spiritual (pengajian/pertemuan rutin) sekurang-kurangnya 1x dalam satu (1) bulan",
+              type: "select",
+              req: true,
+              opts: OPTS_YT,
+            },
+            {
+              name: "202. Pembinaan dan peningkatan kapasitas usaha sekurang-kurangnya 1x dalam enam (6) bulan",
+              type: "select",
+              req: true,
+              opts: OPTS_YT,
+            },
+            {
+              name: "203. Pendampingan rutin (monitoring program) sekurang-kurangnya 1x dalam 1 bulan",
+              type: "select",
+              req: true,
+              opts: OPTS_YT,
+            },
+          ],
+        },
+        {
+          shortTitle: "Spiritual",
+          title: "4. Dimensi Spiritual & Sosial (300 - 400)",
+          desc: "Perbandingan kondisi sebelum dan sesudah menerima program.",
+          fields: [
+            {
+              name: "301. Kegiatan Ibadah Shalat Keluarga (Sebelum)",
+              type: "select",
+              req: true,
+              opts: [
+                "Melarang orang lain shalat",
+                "Menolak konsep shalat",
+                "Melaksanakan shalat wajib tidak rutin",
+                "Melaksanakan shalat rutin wajib tapi tidak selalu berjamaah",
+                "Melaksanakan shalat wajib rutin berjamaah dan melakukan shalat sunnah",
+              ],
+            },
+            {
+              name: "301. Kegiatan Ibadah Shalat Keluarga (Sesudah)",
+              type: "select",
+              req: true,
+              opts: [
+                "Melarang orang lain shalat",
+                "Menolak konsep shalat",
+                "Melaksanakan shalat wajib tidak rutin",
+                "Melaksanakan shalat rutin wajib tapi tidak selalu berjamaah",
+                "Melaksanakan shalat wajib rutin berjamaah dan melakukan shalat sunnah",
+              ],
+            },
+            {
+              name: "302. Kegiatan Ibadah Puasa Keluarga (Sebelum)",
+              type: "select",
+              req: true,
+              opts: [
+                "Melarang orang lain berpuasa",
+                "Menolak konsep puasa",
+                "Melaksanakan puasa wajib tidak penuh",
+                "Melaksanakan puasa wajib secara penuh",
+                "Melaksanakan puasa wajib penuh dan puasa sunnah",
+              ],
+            },
+            {
+              name: "302. Kegiatan Ibadah Puasa Keluarga (Sesudah)",
+              type: "select",
+              req: true,
+              opts: [
+                "Melarang orang lain berpuasa",
+                "Menolak konsep puasa",
+                "Melaksanakan puasa wajib tidak penuh",
+                "Melaksanakan puasa wajib secara penuh",
+                "Melaksanakan puasa wajib penuh dan puasa sunnah",
+              ],
+            },
+            {
+              name: "303. Kegiatan Ibadah Zakat&Infak Keluarga (Sebelum)",
+              type: "select",
+              req: true,
+              opts: [
+                "Melarang orang lain berzakat dan infak",
+                "Menolak zakat dan infak",
+                "Tidak pernah berinfak walau sekali dalam setahun",
+                "Membayar zakat fitrah dan/atau zakat harta (mal)/hanya melakukan infak sesekali",
+                "Membayar zakat fitrah, zakat harta, dan infak/sedekah",
+              ],
+            },
+            {
+              name: "303. Kegiatan Ibadah Zakat&Infak Keluarga (Sesudah)",
+              type: "select",
+              req: true,
+              opts: [
+                "Melarang orang lain berzakat dan infak",
+                "Menolak zakat dan infak",
+                "Tidak pernah berinfak walau sekali dalam setahun",
+                "Membayar zakat fitrah dan/atau zakat harta (mal)/hanya melakukan infak sesekali",
+                "Membayar zakat fitrah, zakat harta, dan infak/sedekah",
+              ],
+            },
+            {
+              name: "304. Lingkungan Keluarga (Sebelum)",
+              type: "select",
+              req: true,
+              opts: [
+                "Melarang anggota keluarga ibadah",
+                "Menolak pelaksanaan ibadah",
+                "Menganggap ibadah sebagai urusan pribadi anggota keluarga",
+                "Mendukung ibadah anggota keluarga",
+                "Membangun suasana keluarga yang mendukung ibadah secara bersama-sama",
+              ],
+            },
+            {
+              name: "304. Lingkungan Keluarga (Sesudah)",
+              type: "select",
+              req: true,
+              opts: [
+                "Melarang anggota keluarga ibadah",
+                "Menolak pelaksanaan ibadah",
+                "Menganggap ibadah sebagai urusan pribadi anggota keluarga",
+                "Mendukung ibadah anggota keluarga",
+                "Membangun suasana keluarga yang mendukung ibadah secara bersama-sama",
+              ],
+            },
+            {
+              name: "305. Kebijakan Pemerintah Setempat (Sebelum)",
+              type: "select",
+              req: true,
+              opts: [
+                "Melarang ibadah untuk setiap keluarga",
+                "Menolak pelaksanaan ibadah",
+                "Menganggap ibadah sebagai urusan pribadi masyarakat",
+                "Mendukung ibadah",
+                "Menciptakan lingkungan yang kondusif untuk ibadah",
+              ],
+            },
+            {
+              name: "305. Kebijakan Pemerintah Setempat (Sesudah)",
+              type: "select",
+              req: true,
+              opts: [
+                "Melarang ibadah untuk setiap keluarga",
+                "Menolak pelaksanaan ibadah",
+                "Menganggap ibadah sebagai urusan pribadi masyarakat",
+                "Mendukung ibadah",
+                "Menciptakan lingkungan yang kondusif untuk ibadah",
+              ],
+            },
+            {
+              name: "401. Kepercayaan terhadap fasilitator (pendamping program, menyangkut kapabilitas dan kemampuan pendamping). (Sebelum)",
+              type: "select",
+              req: true,
+              opts: OPTS_PERCAYA,
+            },
+            {
+              name: "401. Kepercayaan terhadap fasilitator (pendamping program, menyangkut kapabilitas dan kemampuan pendamping). (Sesudah)",
+              type: "select",
+              req: true,
+              opts: OPTS_PERCAYA,
+            },
+            {
+              name: "402. Memiliki jaringan informasi pasar (permintaan pasar, kebutuhan konsumen, persaingan harga, dan sistem distribusi) (Sebelum)",
+              type: "select",
+              req: true,
+              opts: [
+                "Tidak memiliki informasi pasar",
+                "Memiliki 1 informasi pasar",
+                "Memiliki 2 informasi pasar",
+                "Memiliki 3 informasi pasar",
+                "Memiliki 4 informasi pasar",
+              ],
+            },
+            {
+              name: "402. Memiliki jaringan informasi pasar (permintaan pasar, kebutuhan konsumen, persaingan harga, dan sistem distribusi) (Sesudah)",
+              type: "select",
+              req: true,
+              opts: [
+                "Tidak memiliki informasi pasar",
+                "Memiliki 1 informasi pasar",
+                "Memiliki 2 informasi pasar",
+                "Memiliki 3 informasi pasar",
+                "Memiliki 4 informasi pasar",
+              ],
+            },
+            {
+              name: "403. Partisipasi untuk masyarakat yang mengalami musibah (membantu orang sakit, meninggal) /bencana (sosial/alam) (Sebelum)",
+              type: "select",
+              req: true,
+              opts: OPTS_PEDULI,
+            },
+            {
+              name: "403. Partisipasi untuk masyarakat yang mengalami musibah (membantu orang sakit, meninggal) /bencana (sosial/alam) (Sesudah)",
+              type: "select",
+              req: true,
+              opts: OPTS_PEDULI,
+            },
+            {
+              name: "404. Berpartisipasi dalam kegiatan kemasyarakatan (gotong royong, kerja bakti, dsb) (Sebelum)",
+              type: "select",
+              req: true,
+              opts: OPTS_PEDULI,
+            },
+            {
+              name: "404. Berpartisipasi dalam kegiatan kemasyarakatan (gotong royong, kerja bakti, dsb) (Sesudah)",
+              type: "select",
+              req: true,
+              opts: OPTS_PEDULI,
+            },
+            {
+              name: "405. Mengikuti kegiatan kemasyarakatan berbasis kelembagaan sosial dan/atau tujuan tertentu (Posyandu, Tagana, DKM, PKK, Karang Taruna) (Sebelum)",
+              type: "select",
+              req: true,
+              opts: OPTS_PEDULI,
+            },
+            {
+              name: "405. Mengikuti kegiatan kemasyarakatan berbasis kelembagaan sosial dan/atau tujuan tertentu (Posyandu, Tagana, DKM, PKK, Karang Taruna) (Sesudah)",
+              type: "select",
+              req: true,
+              opts: OPTS_PEDULI,
+            },
+          ],
+        },
+        {
+          shortTitle: "Ekonomi",
+          title: "5. Dimensi Ekonomi, Lingkungan & Usaha (500 - 700)",
+          desc: "Akses keuangan, pasar, sanitasi, dan pengembangan usaha.",
+          fields: [
+            {
+              name: "501. Akses permodalan terhadap lembaga keuangan (Sebelum)",
+              type: "select",
+              req: true,
+              opts: [
+                "Tidak memiliki akses keuangan dan atau terjerat rentenir",
+                "Hanya memiliki & menggunakan akses keuangan nonformal (arisan, saudara & tetangga)",
+                "Hanya memiliki & menggunakan akses keuangan informal & formal konvensional",
+                "Memiliki akses keuangan formal & nonformal syariah & konven & menggunakan keduanya",
+                "Memiliki akses terhadap semua lembaga keuangan non formal & formal baik syariah maupun konven tetapi yang digunakan hanya syariah",
+              ],
+            },
+            {
+              name: "501. Akses permodalan terhadap lembaga keuangan (Sesudah)",
+              type: "select",
+              req: true,
+              opts: [
+                "Tidak memiliki akses keuangan dan atau terjerat rentenir",
+                "Hanya memiliki & menggunakan akses keuangan nonformal (arisan, saudara & tetangga)",
+                "Hanya memiliki & menggunakan akses keuangan informal & formal konvensional",
+                "Memiliki akses keuangan formal & nonformal syariah & konven & menggunakan keduanya",
+                "Memiliki akses terhadap semua lembaga keuangan non formal & formal baik syariah maupun konven tetapi yang digunakan hanya syariah",
+              ],
+            },
+            {
+              name: "502. Akses terhadap pasar (Sebelum)",
+              type: "select",
+              req: true,
+              opts: [
+                "Tidak dapat menjual",
+                "Dapat menjual hasil produksi, tetapi rugi (di bawah BEP)",
+                "Dapat menjual hasil produksi, tetapi tidak rugi & tidak untung (impas/BEP)",
+                "Dapat menjual hasil produksi dibawah harga pasar namun masih memperoleh keuntungan",
+                "Dapat menjual hasil produksi sesuai atau di atas harga pasar & memperoleh Keuntungan",
+              ],
+            },
+            {
+              name: "502. Akses terhadap pasar (Sesudah)",
+              type: "select",
+              req: true,
+              opts: [
+                "Tidak dapat menjual",
+                "Dapat menjual hasil produksi, tetapi rugi (di bawah BEP)",
+                "Dapat menjual hasil produksi, tetapi tidak rugi & tidak untung (impas/BEP)",
+                "Dapat menjual hasil produksi dibawah harga pasar namun masih memperoleh keuntungan",
+                "Dapat menjual hasil produksi sesuai atau di atas harga pasar & memperoleh Keuntungan",
+              ],
+            },
+            {
+              name: "503. Tingkat pendapatan (Sebelum)",
+              type: "select",
+              req: true,
+              opts: [
+                "Tidak mengalami peningkatan pendapatan",
+                "Pendapatan bertambah hingga 5%",
+                "Pendapatan bertambah 5- 10%",
+                "Pendapatan bertambah 10- 15%",
+                "Pendapatan bertambah hingga >15%",
+              ],
+            },
+            {
+              name: "503. Tingkat pendapatan (Sesudah)",
+              type: "select",
+              req: true,
+              opts: [
+                "Tidak mengalami peningkatan pendapatan",
+                "Pendapatan bertambah hingga 5%",
+                "Pendapatan bertambah 5- 10%",
+                "Pendapatan bertambah 10- 15%",
+                "Pendapatan bertambah hingga >15%",
+              ],
+            },
+            {
+              name: "504. Kepemilikan tabungan (Sebelum)",
+              type: "select",
+              req: true,
+              opts: [
+                "Tidak memiliki tabungan",
+                "Menabung secara informal",
+                "Menabung di lembaga keuangan konvensional",
+                "Memiliki tabungan di lembaga keuangan konvensional dan keuangan syariah",
+                "Memiliki tabungan hanya di lembaga keuangan syariah",
+              ],
+            },
+            {
+              name: "504. Kepemilikan tabungan (Sesudah)",
+              type: "select",
+              req: true,
+              opts: [
+                "Tidak memiliki tabungan",
+                "Menabung secara informal",
+                "Menabung di lembaga keuangan konvensional",
+                "Memiliki tabungan di lembaga keuangan konvensional dan keuangan syariah",
+                "Memiliki tabungan hanya di lembaga keuangan syariah",
+              ],
+            },
+            {
+              name: "505. Pertambahan Aset (Sebelum)",
+              type: "select",
+              req: true,
+              opts: [
+                "Tidak memiliki pertambahan aset",
+                "Memiliki 1 tambahan jenis aset",
+                "Memiliki 2 tambahan jenis aset",
+                "Memiliki 3 tambahan jenis aset",
+                "Memiliki >4 tambahan jenis aset",
+              ],
+            },
+            {
+              name: "505. Pertambahan Aset (Sesudah)",
+              type: "select",
+              req: true,
+              opts: [
+                "Tidak memiliki pertambahan aset",
+                "Memiliki 1 tambahan jenis aset",
+                "Memiliki 2 tambahan jenis aset",
+                "Memiliki 3 tambahan jenis aset",
+                "Memiliki >4 tambahan jenis aset",
+              ],
+            },
+            {
+              name: "601. Memiliki tempat pembuangan dan pengolahan sampah (Sebelum)",
+              type: "select",
+              req: true,
+              opts: [
+                "Tidak memiliki sarana pembuangan, pemilahan dan pengolahan",
+                "Memiliki sarana pembuangan, tidak memiliki pemilahan dan pengolahan",
+                "Memiliki sarana pembuangan dan pemilahan tetapi tidak memiliki pengolahan",
+                "Memiliki sarana pembuangan, pemilahan dan pengolahan tetapi tidak berfungsi sebagaimana mestinya",
+                "Memiliki pembuangan pemilahan, dan pengolahan serta berjalan efektif",
+              ],
+            },
+            {
+              name: "601. Memiliki tempat pembuangan dan pengolahan sampah (Sesudah)",
+              type: "select",
+              req: true,
+              opts: [
+                "Tidak memiliki sarana pembuangan, pemilahan dan pengolahan",
+                "Memiliki sarana pembuangan, tidak memiliki pemilahan dan pengolahan",
+                "Memiliki sarana pembuangan dan pemilahan tetapi tidak memiliki pengolahan",
+                "Memiliki sarana pembuangan, pemilahan dan pengolahan tetapi tidak berfungsi sebagaimana mestinya",
+                "Memiliki pembuangan pemilahan, dan pengolahan serta berjalan efektif",
+              ],
+            },
+            {
+              name: "602. Memiliki tempat pembuangan dan pengolahan limbah (Sebelum)",
+              type: "select",
+              req: true,
+              opts: [
+                "Tidak memiliki sarana pembuangan, pemilahan dan pengolahan",
+                "Memiliki sarana pembuangan, tidak memiliki pemilahan dan pengolahan",
+                "Memiliki sarana pembuangan dan pemilahan tetapi tidak memiliki pengolahan sehingga lingkungan masih tercemar",
+                "Memiliki sarana pembuangan, pemilahan dan pengolahan tetapi tidak berfungsi sebagaimana mestinya sehingga sebagian lingkungan masih tercemar",
+                "Memiliki pembuangan pemilahan, dan pengolahan serta berjalan efektif sehingga tidak mencemari lingkungan",
+              ],
+            },
+            {
+              name: "602. Memiliki tempat pembuangan dan pengolahan limbah (Sesudah)",
+              type: "select",
+              req: true,
+              opts: [
+                "Tidak memiliki sarana pembuangan, pemilahan dan pengolahan",
+                "Memiliki sarana pembuangan, tidak memiliki pemilahan dan pengolahan",
+                "Memiliki sarana pembuangan dan pemilahan tetapi tidak memiliki pengolahan sehingga lingkungan masih tercemar",
+                "Memiliki sarana pembuangan, pemilahan dan pengolahan tetapi tidak berfungsi sebagaimana mestinya sehingga sebagian lingkungan masih tercemar",
+                "Memiliki pembuangan pemilahan, dan pengolahan serta berjalan efektif sehingga tidak mencemari lingkungan",
+              ],
+            },
+            {
+              name: "603. Memiliki sumber air bersih dan layak konsumsi (Sebelum)",
+              type: "select",
+              req: true,
+              opts: [
+                "Tidak tersedia",
+                "Memiliki sumber air tetapi tidak layak untuk dikonsumsi (hanya digunakan untuk mencuci, mandi, dsb)",
+                "Memiliki sumber air layak untuk dikonsumsi, jarak dengan septic tank < 10 m",
+                "Memiliki sumber air layak konsumsi (jarak dengan septic tank > 10 m atau melalui proses pengolahan)",
+                "Memiliki sumber air layak konsumsi (air sumur, jarak ke septic tank>10m & rutin dibersihkan/P DAM/mata air)",
+              ],
+            },
+            {
+              name: "603. Memiliki sumber air bersih dan layak konsumsi (Sesudah)",
+              type: "select",
+              req: true,
+              opts: [
+                "Tidak tersedia",
+                "Memiliki sumber air tetapi tidak layak untuk dikonsumsi (hanya digunakan untuk mencuci, mandi, dsb)",
+                "Memiliki sumber air layak untuk dikonsumsi, jarak dengan septic tank < 10 m",
+                "Memiliki sumber air layak konsumsi (jarak dengan septic tank > 10 m atau melalui proses pengolahan)",
+                "Memiliki sumber air layak konsumsi (air sumur, jarak ke septic tank>10m & rutin dibersihkan/P DAM/mata air)",
+              ],
+            },
+            {
+              name: "604. Mengetahui risiko bencana di lingkungan tempat melakukan proses usaha (Sebelum)",
+              type: "select",
+              req: true,
+              opts: [
+                "Tidak mengetahui",
+                "Tahu risiko tapi tidak tahu cara memitigasi risikonya",
+                "Tahu risikonya, tahu mitigasinya,",
+                "Tahu risikonya, tahu mitigasinya dan melaksanakan",
+                "Tahu risikonya, tahu mitigasinya, melaksanakan mitigasi risiko dan membangun kesadaran risiko bencana terhadap masyarakat sekitarnya",
+              ],
+            },
+            {
+              name: "604. Mengetahui risiko bencana di lingkungan tempat melakukan proses usaha (Sesudah)",
+              type: "select",
+              req: true,
+              opts: [
+                "Tidak mengetahui",
+                "Tahu risiko tapi tidak tahu cara memitigasi risikonya",
+                "Tahu risikonya, tahu mitigasinya,",
+                "Tahu risikonya, tahu mitigasinya dan melaksanakan",
+                "Tahu risikonya, tahu mitigasinya, melaksanakan mitigasi risiko dan membangun kesadaran risiko bencana terhadap masyarakat sekitarnya",
+              ],
+            },
+            {
+              name: "701. Menggali informasi-informasi terbaru terkait pengembangan usaha (Sebelum)",
+              type: "select",
+              req: true,
+              opts: [
+                ">3 bulan",
+                "Sekurang- kurangnya 3 bulan sekali",
+                "Sekurang- kurangnya 1 bulan sekali",
+                "Sekurang- kurangnya 1 kali seminggu",
+                "Setiap hari",
+              ],
+            },
+            {
+              name: "701. Menggali informasi-informasi terbaru terkait pengembangan usaha (Sesudah)",
+              type: "select",
+              req: true,
+              opts: [
+                ">3 bulan",
+                "Sekurang- kurangnya 3 bulan sekali",
+                "Sekurang- kurangnya 1 bulan sekali",
+                "Sekurang- kurangnya 1 kali seminggu",
+                "Setiap hari",
+              ],
+            },
+            {
+              name: "702. Mengikuti pelatihan terkait usaha (Sebelum)",
+              type: "select",
+              req: true,
+              opts: [
+                "Tidak mengikuti pelatihan",
+                ">6 bulan sekali",
+                "Sekurang- kurangnya 1 kali dalam 6 bulan",
+                "Sekurang- kurangnya 1 kali dalam 3 bulan",
+                "Sekurang- kurangnya 1 kali dalam sebulan",
+              ],
+            },
+            {
+              name: "702. Mengikuti pelatihan terkait usaha (Sesudah)",
+              type: "select",
+              req: true,
+              opts: [
+                "Tidak mengikuti pelatihan",
+                ">6 bulan sekali",
+                "Sekurang- kurangnya 1 kali dalam 6 bulan",
+                "Sekurang- kurangnya 1 kali dalam 3 bulan",
+                "Sekurang- kurangnya 1 kali dalam sebulan",
+              ],
+            },
+            {
+              name: "703. Mengembangkan keahlian baru terkait diversifikasi usaha. (Sebelum)",
+              type: "select",
+              req: true,
+              opts: [
+                "Tidak ada penambahan lini produk",
+                "Penambahan lini produk > 3 tahun",
+                "Penambahan lini produk dalam 3 tahun",
+                "Penambahan lini produk dalam 2 tahun",
+                "Penambahan lini produk sekurang- kurangnya dalam 1 tahun",
+              ],
+            },
+            {
+              name: "703. Mengembangkan keahlian baru terkait diversifikasi usaha. (Sesudah)",
+              type: "select",
+              req: true,
+              opts: [
+                "Tidak ada penambahan lini produk",
+                "Penambahan lini produk > 3 tahun",
+                "Penambahan lini produk dalam 3 tahun",
+                "Penambahan lini produk dalam 2 tahun",
+                "Penambahan lini produk sekurang- kurangnya dalam 1 tahun",
+              ],
+            },
+            {
+              name: "704. Berbagi pengalaman terkait usaha (sekedar diskusi informal dan/atau studi banding) (Sebelum)",
+              type: "select",
+              req: true,
+              opts: [
+                "Tidak pernah",
+                "Hanya berdiskusi informal",
+                "Berdiskusi formal",
+                "Berdiskusi, studi banding, tapi tidak mempraktikkan hasil diskusi/studi banding",
+                "Berdiskusi, studi banding, dan mempraktikkan hasil diskusi/studi banding",
+              ],
+            },
+            {
+              name: "704. Berbagi pengalaman terkait usaha (sekedar diskusi informal dan/atau studi banding) (Sesudah)",
+              type: "select",
+              req: true,
+              opts: [
+                "Tidak pernah",
+                "Hanya berdiskusi informal",
+                "Berdiskusi formal",
+                "Berdiskusi, studi banding, tapi tidak mempraktikkan hasil diskusi/studi banding",
+                "Berdiskusi, studi banding, dan mempraktikkan hasil diskusi/studi banding",
+              ],
+            },
+            {
+              name: "705. Komitmen Untuk Menjaga Kuantitas dan Kontinuitas Usaha (Sebelum)",
+              type: "select",
+              req: true,
+              opts: [
+                "Tidak memiliki komitmen",
+                "Dapat mengidentifi kasi kapasitas produksi",
+                "Dapat mengidentifi kasi kapasitas dan memiliki target produksi",
+                "Dapat mengidentifi kasi kapasitas dan memiliki target produksi, serta merealisasikan target",
+                "Dapat mengidenti fikasi kapasitas dan memiliki target produksi, merealisasikan target, serta mengevaluasi target",
+              ],
+            },
+            {
+              name: "705. Komitmen Untuk Menjaga Kuantitas dan Kontinuitas Usaha (Sesudah)",
+              type: "select",
+              req: true,
+              opts: [
+                "Tidak memiliki komitmen",
+                "Dapat mengidentifi kasi kapasitas produksi",
+                "Dapat mengidentifi kasi kapasitas dan memiliki target produksi",
+                "Dapat mengidentifi kasi kapasitas dan memiliki target produksi, serta merealisasikan target",
+                "Dapat mengidenti fikasi kapasitas dan memiliki target produksi, merealisasikan target, serta mengevaluasi target",
+              ],
+            },
+          ],
+        },
+        {
+          shortTitle: "Pengeluaran",
+          title: "6. Pengeluaran Keluarga (801 - 815)",
+          desc: "Akumulasi pengeluaran rumah tangga (isi angka saja tanpa Rp/titik).",
+          fields: [
+            {
+              name: "801. Konsumsi Pangan (Makanan Pokok, Sayur Mayur, Makanan Kering, Daging/ikan, Susu/Telur. Dll) *satu keluarga, akumulasi selama 1 Minggu terakhir",
+              type: "number",
+              req: true,
+              min: 0,
+              currency: true,
+            },
+            {
+              name: "802. Rokok,Tembakau *satu keluarga, akumulasi selama 1 Minggu terakhir",
+              type: "number",
+              req: true,
+              min: 0,
+              currency: true,
+            },
+            {
+              name: "803. Pengeluaran untuk Listrik *satu keluarga, akumulasi selama 1 Bulan terakhir",
+              type: "number",
+              req: true,
+              min: 0,
+              currency: true,
+            },
+            {
+              name: "804. Pengeluaran untuk Air *satu keluarga, akumulasi selama 1 Bulan terakhir",
+              type: "number",
+              req: true,
+              min: 0,
+              currency: true,
+            },
+            {
+              name: "805. Pengeluaran untuk Gas/Bahan Bakar Lainnya *satu keluarga, akumulasi selama 1 Bulan terakhir",
+              type: "number",
+              req: true,
+              min: 0,
+              currency: true,
+            },
+            {
+              name: "806. KPengeluaran untuk Komunikasi (Pembayaran rekening telepon dan pembelian voucher/isi pulsa, Kartu Perdana, Paket data internet) *satu keluarga, akumulasi selama 1 bulan terakhir",
+              type: "number",
+              req: true,
+              min: 0,
+              currency: true,
+            },
+            {
+              name: "807. Pengeluaran untuk Kebutuhan Perawatan Badan dan Muka (Mencakup sabun mandi, perlengkapan cukur, kosmetik dll) *satu keluarga, akumulasi selama 1 bulan terakhir",
+              type: "number",
+              req: true,
+              min: 0,
+              currency: true,
+            },
+            {
+              name: "808. Pengeluaran untuk Rekreasi dan Hiburan (Mencakup nonton, teater/bioskop, jalan-jalan,peralatan olah raga,Koran, majalah, dan sejenisnya) *satu keluarga, akumulasi selama 1 bulan terakhir ",
+              type: "number",
+              req: true,
+              min: 0,
+              currency: true,
+            },
+            {
+              name: "809. Pengeluaran untuk Transportasi (Mencakup biaya bis, ojek, angkot, perahu, dan biaya perbaikan kendaraan, bahan bakar kendaraan dan sejenisnya) *satu keluarga, akumulasi selama 1 bulan terakhir",
+              type: "number",
+              req: true,
+              min: 0,
+              currency: true,
+            },
+            {
+              name: "810. Biaya Sewa Rumah/Kontrakan *satu keluarga, akumulasi selama 1 bulan terakhir",
+              type: "number",
+              req: true,
+              min: 0,
+              currency: true,
+            },
+            {
+              name: "811. Angsuran Kredit/Cicilan *satu keluarga, akumulasi selama 1 bulan terakhir",
+              type: "number",
+              req: true,
+              min: 0,
+              currency: true,
+            },
+            {
+              name: "812. Biaya Sekolah (SPP, Uang Saku, Buku, Seragam) *satu keluarga, akumulasi selama 1 bulan terakhir",
+              type: "number",
+              req: true,
+              min: 0,
+              currency: true,
+            },
+            {
+              name: "813. Pakaian untuk anak-anak dan orang dewasa (Mencakup sepatu, topi, kemeja, celana, pakaian anak-anak, pria dan wanita, baju lebaran, dan sejenisnya) *satu keluarga, selama 1 Tahun terakhir",
+              type: "number",
+              req: true,
+              min: 0,
+              currency: true,
+            },
+            {
+              name: "814. Biaya kesehatan (Mencakup biaya rumah sakit, Puskesmas, konsultasi dokter praktek, bidan, dukun, mantri, obat-obatan dan lainnya) *satu keluarga, selama 1 Tahun terakhir",
+              type: "number",
+              req: true,
+              min: 0,
+              currency: true,
+            },
+            {
+              name: "815. Sumbangan dan hadiah (Mencakup pernikahan, sunatan,sedekah, kado dan sejenisnya) *satu keluarga, selama 1 Tahun terakhir",
+              type: "number",
+              req: true,
+              min: 0,
+              currency: true,
+            },
+          ],
+        },
+      ];
+
+      let currentStep = 0;
+
+      function formatRupiah(val) {
+        if (val === "" || val === null || isNaN(val)) return "";
+        return "Rp " + Number(val).toLocaleString("id-ID");
+      }
+
+      function createLabelHtml(name, isRequired) {
+        const badge = isRequired
+          ? '<span class="text-red-500 font-bold ml-0.5">*</span>'
+          : '<span class="text-xs font-normal text-slate-400 ml-1">(Opsional)</span>';
+
+        // Highlight "(Sebelum)" and "(Sesudah)" tags cleanly
+        let formatted = name
+          .replace(
+            /\(Sebelum\)/g,
+            '<span class="inline-block ml-1 px-2 py-0.5 text-[11px] font-semibold rounded-md bg-slate-100 text-slate-600 border border-slate-200">Sebelum</span>',
+          )
+          .replace(
+            /\(Sesudah\)/g,
+            '<span class="inline-block ml-1 px-2 py-0.5 text-[11px] font-semibold rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200">Sesudah</span>',
+          );
+
+        return `${formatted}${badge}`;
+      }
+
+      function buildForm() {
+        const container = document.getElementById("formStepsContainer");
+        container.innerHTML = "";
+
+        SECTIONS.forEach((sec, idx) => {
+          const panel = document.createElement("div");
+          panel.className = `step-panel bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-6 space-y-5 ${idx === 0 ? "" : "hidden"}`;
+          panel.dataset.step = idx;
+
+          const headerBox = document.createElement("div");
+          headerBox.className = "border-b border-slate-100 pb-4";
+
+          const heading = document.createElement("h2");
+          heading.className = "text-lg sm:text-xl font-bold text-emerald-800";
+          heading.textContent = sec.title;
+
+          const desc = document.createElement("p");
+          desc.className = "text-xs sm:text-sm text-slate-500 mt-1";
+          desc.textContent = sec.desc;
+
+          headerBox.appendChild(heading);
+          headerBox.appendChild(desc);
+          panel.appendChild(headerBox);
+
+          sec.fields.forEach((f) => {
+            const wrap = document.createElement("div");
+            wrap.className = f.kkCond
+              ? "kk-conditional space-y-1.5 hidden bg-emerald-50/50 p-3.5 rounded-xl border border-emerald-100"
+              : "space-y-1.5";
+
+            const label = document.createElement("label");
+            label.className =
+              "block text-sm font-semibold text-slate-700 leading-snug";
+            label.innerHTML = createLabelHtml(f.name, !!f.req);
+            label.dataset.fieldName = f.name;
+            wrap.appendChild(label);
+
+            const baseInputClass =
+              "w-full px-3.5 py-2.5 border border-slate-300 rounded-xl bg-white text-sm text-slate-800 placeholder:text-slate-400 focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 focus:outline-none transition";
+
+            if (f.type === "select") {
+              const sel = document.createElement("select");
+              sel.name = f.name;
+              if (f.id) sel.id = f.id;
+              if (f.req) sel.required = true;
+              sel.className = baseInputClass + " cursor-pointer";
+
+              const defOpt = document.createElement("option");
+              defOpt.value = "";
+              defOpt.textContent = "-- Pilih Jawaban --";
+              sel.appendChild(defOpt);
+
+              f.opts.forEach((o) => {
+                const opt = document.createElement("option");
+                opt.value = o;
+                opt.textContent = o;
+                sel.appendChild(opt);
+              });
+              sel.addEventListener("change", () => {
+                sel.classList.remove("field-error");
+                saveDraft();
+              });
+              wrap.appendChild(sel);
+            } else if (f.type === "checkbox") {
+              const box = document.createElement("div");
+              box.id = "box_101";
+              box.className =
+                "grid grid-cols-1 sm:grid-cols-2 gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200";
+
+              const hidden = document.createElement("input");
+              hidden.type = "hidden";
+              hidden.name = f.name;
+              hidden.id = "hidden_101";
+              if (f.req) hidden.required = true;
+
+              f.opts.forEach((o) => {
+                const lbl = document.createElement("label");
+                lbl.className =
+                  "flex items-center gap-2.5 p-2.5 rounded-lg bg-white border border-slate-200 hover:border-emerald-400 text-sm cursor-pointer transition select-none";
+
+                const cb = document.createElement("input");
+                cb.type = "checkbox";
+                cb.value = o;
+                cb.className =
+                  "w-4 h-4 accent-emerald-600 rounded chk-101 shrink-0";
+                cb.addEventListener("change", () => {
+                  const vals = Array.from(
+                    document.querySelectorAll(".chk-101:checked"),
+                  ).map((c) => c.value);
+                  hidden.value = vals.join(", ");
+                  box.classList.remove("field-error");
+                  lbl.classList.toggle("border-emerald-500", cb.checked);
+                  lbl.classList.toggle("bg-emerald-50/50", cb.checked);
+                  saveDraft();
+                });
+
+                lbl.appendChild(cb);
+                lbl.appendChild(document.createTextNode(o));
+                box.appendChild(lbl);
+              });
+              box.appendChild(hidden);
+              wrap.appendChild(box);
+            } else if (f.type === "textarea") {
+              const ta = document.createElement("textarea");
+              ta.name = f.name;
+              ta.rows = 3;
+              if (f.req) ta.required = true;
+              if (f.ph) ta.placeholder = f.ph;
+              ta.className = baseInputClass;
+              ta.addEventListener("input", () => {
+                ta.classList.remove("field-error");
+                saveDraft();
+              });
+              wrap.appendChild(ta);
+            } else {
+              const inp = document.createElement("input");
+              inp.type = f.type;
+              inp.name = f.name;
+              if (f.req) inp.required = true;
+              if (f.min !== undefined) inp.min = f.min;
+              if (f.max !== undefined) inp.max = f.max;
+              if (f.maxL) inp.maxLength = f.maxL;
+              if (f.pat) inp.pattern = f.pat;
+              if (f.mode) inp.inputMode = f.mode;
+              inp.placeholder =
+                f.ph ||
+                (f.type === "number" ? "Isi angka tanpa Rp atau titik" : "");
+              inp.className = baseInputClass;
+              wrap.appendChild(inp);
+
+              if (f.currency) {
+                const preview = document.createElement("div");
+                preview.className =
+                  "text-xs font-medium text-emerald-700 pl-1 hidden";
+                inp.addEventListener("input", () => {
+                  if (inp.value !== "") {
+                    preview.textContent = formatRupiah(inp.value);
+                    preview.classList.remove("hidden");
+                  } else {
+                    preview.classList.add("hidden");
+                  }
+                });
+                wrap.appendChild(preview);
+              }
+
+              inp.addEventListener("input", () => {
+                inp.classList.remove("field-error");
+                saveDraft();
+              });
+            }
+
+            panel.appendChild(wrap);
+          });
+
+          container.appendChild(panel);
+        });
+
+        // Conditional Kepala Keluarga listener
+        const isKK = document.getElementById("isKK");
+        isKK.addEventListener("change", updateKKVisibility);
+
+        buildStepPills();
+        restoreDraft();
+        updateKKVisibility();
+        updateUI();
+        checkUrlBanner();
+      }
+
+      function updateKKVisibility() {
+        const isKK = document.getElementById("isKK");
+        if (!isKK) return;
+        const showCond = isKK.value === "Tidak";
+        document.querySelectorAll(".kk-conditional").forEach((div) => {
+          const el = div.querySelector("input, select");
+          const lbl = div.querySelector("label");
+          div.classList.toggle("hidden", !showCond);
+          if (el) {
+            el.required = showCond;
+            if (!showCond) {
+              el.value = "";
+              el.classList.remove("field-error");
+            }
+          }
+          if (lbl && lbl.dataset.fieldName) {
+            lbl.innerHTML = createLabelHtml(lbl.dataset.fieldName, showCond);
+          }
+        });
+      }
+
+      function buildStepPills() {
+        const pills = document.getElementById("stepPills");
+        pills.innerHTML = "";
+        SECTIONS.forEach((sec, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.textContent = `${idx + 1}. ${sec.shortTitle}`;
+          btn.dataset.pillIdx = idx;
+          btn.className =
+            "px-2.5 py-1 rounded-lg text-xs font-semibold whitespace-nowrap transition shrink-0";
+          btn.addEventListener("click", () => goToStep(idx));
+          pills.appendChild(btn);
+        });
+      }
+
+      function goToStep(targetIdx) {
+        if (targetIdx === currentStep) return;
+        // Validate all intermediate steps if jumping forward
+        if (targetIdx > currentStep) {
+          for (let i = currentStep; i < targetIdx; i++) {
+            if (!validateStepIndex(i)) {
+              if (i !== currentStep) {
+                showStep(i);
+              }
+              return;
+            }
+          }
+        }
+        hideErrorAlert();
+        showStep(targetIdx);
+      }
+
+      function showStep(idx) {
+        const panels = document.querySelectorAll(".step-panel[data-step]");
+        panels[currentStep].classList.add("hidden");
+        currentStep = idx;
+        panels[currentStep].classList.remove("hidden");
+        updateUI();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      function showErrorAlert(title, msg) {
+        const alertBox = document.getElementById("formErrorAlert");
+        document.getElementById("formErrorTitle").textContent = title;
+        document.getElementById("formErrorMsg").textContent = msg;
+        alertBox.classList.remove("hidden");
+        alertBox.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+
+      function hideErrorAlert() {
+        document.getElementById("formErrorAlert").classList.add("hidden");
+      }
+
+      function validateStepIndex(stepIdx) {
+        const panel = document.querySelector(
+          `.step-panel[data-step="${stepIdx}"]`,
+        );
+        if (!panel) return true;
+
+        const h101 = panel.querySelector("#hidden_101");
+        if (h101 && h101.required && !h101.value) {
+          const box101 = panel.querySelector("#box_101");
+          if (box101) box101.classList.add("field-error");
+          showErrorAlert(
+            "Bidang Program Wajib Diisi",
+            "Pilih minimal satu Bidang Program Mustahik (101).",
+          );
+          return false;
+        }
+
+        for (let el of panel.querySelectorAll("input, select, textarea")) {
+          if (el.type === "hidden") continue;
+          // Skip hidden conditional fields
+          if (el.closest(".hidden")) continue;
+
+          if (!el.checkValidity()) {
+            el.classList.add("field-error");
+            el.focus({ preventScroll: false });
+            const fieldLabel = el.name || "Kolom ini";
+            showErrorAlert(
+              "Isian Belum Lengkap / Tidak Valid",
+              `"${fieldLabel}": ${el.validationMessage}`,
+            );
+            return false;
+          }
+        }
+        hideErrorAlert();
+        return true;
+      }
+
+      function validateStep() {
+        return validateStepIndex(currentStep);
+      }
+
+      function changeStep(dir) {
+        if (dir === 1 && !validateStep()) return;
+        const nextIdx = currentStep + dir;
+        if (nextIdx < 0 || nextIdx >= SECTIONS.length) return;
+        hideErrorAlert();
+        showStep(nextIdx);
+      }
+
+      function updateUI() {
+        const total = SECTIONS.length;
+        const pct = Math.round(((currentStep + 1) / total) * 100);
+        document.getElementById("stepSubtitle").textContent =
+          `Bagian ${currentStep + 1} dari ${total} — ${SECTIONS[currentStep].shortTitle}`;
+        document.getElementById("progressBadge").textContent = `${pct}%`;
+        document.getElementById("progressBar").style.width = `${pct}%`;
+
+        document
+          .getElementById("prevBtn")
+          .classList.toggle("hidden", currentStep === 0);
+        document
+          .getElementById("nextBtn")
+          .classList.toggle("hidden", currentStep === total - 1);
+        document
+          .getElementById("submitBtn")
+          .classList.toggle("hidden", currentStep !== total - 1);
+
+        document.querySelectorAll("#stepPills button").forEach((btn, idx) => {
+          if (idx === currentStep) {
+            btn.className =
+              "px-2.5 py-1 rounded-lg text-xs font-bold whitespace-nowrap transition shrink-0 bg-white text-emerald-800 shadow-sm";
+            btn.scrollIntoView({
+              behavior: "smooth",
+              inline: "center",
+              block: "nearest",
+            });
+          } else if (idx < currentStep) {
+            btn.className =
+              "px-2.5 py-1 rounded-lg text-xs font-semibold whitespace-nowrap transition shrink-0 bg-emerald-600/60 text-emerald-50 hover:bg-emerald-600";
+          } else {
+            btn.className =
+              "px-2.5 py-1 rounded-lg text-xs font-medium whitespace-nowrap transition shrink-0 bg-white/10 text-emerald-100 hover:bg-white/20";
+          }
+        });
+      }
+
+      // Draft persistence in localStorage
+      function saveDraft() {
+        const form = document.getElementById("surveyForm");
+        const data = {};
+        new FormData(form).forEach((val, key) => {
+          data[key] = val;
+        });
+        localStorage.setItem(STORAGE_DRAFT_KEY, JSON.stringify(data));
+      }
+
+      function restoreDraft() {
+        const raw = localStorage.getItem(STORAGE_DRAFT_KEY);
+        if (!raw) return;
+        try {
+          const data = JSON.parse(raw);
+          const form = document.getElementById("surveyForm");
+          Object.entries(data).forEach(([key, val]) => {
+            const el = form.elements[key];
+            if (!el) return;
+            if (key === "101. Bidang Program Mustahik") {
+              el.value = val;
+              const selected = val.split(", ").filter(Boolean);
+              document.querySelectorAll(".chk-101").forEach((cb) => {
+                cb.checked = selected.includes(cb.value);
+                const lbl = cb.closest("label");
+                if (lbl) {
+                  lbl.classList.toggle("border-emerald-500", cb.checked);
+                  lbl.classList.toggle("bg-emerald-50/50", cb.checked);
+                }
+              });
+            } else {
+              el.value = val;
+              el.dispatchEvent(new Event("input"));
+            }
+          });
+        } catch (e) {
+          // Ignore corrupted draft
+        }
+      }
+
+      // Config Modal & URL Banner
+      function checkUrlBanner() {
+        const url = getScriptUrl();
+        const invalid =
+          !url ||
+          url ===
+            "https://script.google.com/macros/s/AKfycbynGJqIuA_UpygCNcUO2125XW-PDkKMB-X3QUf2F9xMfQSYfEC0VtaTnH2uG4SI5GouEw/exec" ||
+          !url.startsWith("http");
+        document
+          .getElementById("urlWarningBanner")
+          .classList.toggle("hidden", !invalid);
+      }
+
+      function openConfigModal() {
+        const current = getScriptUrl();
+        document.getElementById("modalScriptUrl").value =
+          current ===
+          "https://script.google.com/macros/s/AKfycbynGJqIuA_UpygCNcUO2125XW-PDkKMB-X3QUf2F9xMfQSYfEC0VtaTnH2uG4SI5GouEw/exec"
+            ? ""
+            : current;
+        document.getElementById("configModal").classList.remove("hidden");
+      }
+
+      function closeConfigModal() {
+        document.getElementById("configModal").classList.add("hidden");
+      }
+
+      function saveConfigUrl() {
+        const val = document.getElementById("modalScriptUrl").value.trim();
+        if (!val || !val.startsWith("https://script.google.com/")) {
+          alert(
+            "Masukkan URL Web App Google Apps Script yang valid (diawali https://script.google.com/...).",
+          );
+          return;
+        }
+        localStorage.setItem(STORAGE_URL_KEY, val);
+        checkUrlBanner();
+        closeConfigModal();
+      }
+
+      function copyGasCode() {
+        const code = document.getElementById("gasCodeSample").textContent;
+        navigator.clipboard.writeText(code).then(() => {
+          const btn = document.getElementById("copyGasBtn");
+          btn.textContent = "Tersalin!";
+          setTimeout(() => {
+            btn.textContent = "Salin Kode";
+          }, 2000);
+        });
+      }
+
+      // Submit handler
+      document
+        .getElementById("surveyForm")
+        .addEventListener("submit", async (e) => {
+          e.preventDefault();
+
+          // Validate all steps before submitting
+          for (let i = 0; i < SECTIONS.length; i++) {
+            if (!validateStepIndex(i)) {
+              if (i !== currentStep) showStep(i);
+              return;
+            }
+          }
+
+          const scriptUrl = getScriptUrl();
+          if (
+            !scriptUrl ||
+            scriptUrl ===
+              "https://script.google.com/macros/s/AKfycbynGJqIuA_UpygCNcUO2125XW-PDkKMB-X3QUf2F9xMfQSYfEC0VtaTnH2uG4SI5GouEw/exec" ||
+            !scriptUrl.startsWith("http")
+          ) {
+            openConfigModal();
+            showErrorAlert(
+              "URL Apps Script Belum Diatur",
+              "Silakan masukkan URL Web App Google Apps Script Anda terlebih dahulu.",
+            );
+            return;
+          }
+
+          const btn = document.getElementById("submitBtn");
+          const btnText = document.getElementById("submitBtnText");
+          const icon = document.getElementById("submitIcon");
+          const spinner = document.getElementById("submitSpinner");
+
+          btn.disabled = true;
+          btnText.textContent = "Menyimpan Data...";
+          icon.classList.add("hidden");
+          spinner.classList.remove("hidden");
+          hideErrorAlert();
+
+          try {
+            const formData = new FormData(e.target);
+            const respondenName = formData.get("Nama Responden") || "";
+
+            const response = await fetch(scriptUrl, {
+              method: "POST",
+              body: formData,
+            });
+
+            const text = await response.text();
+            let res;
+            try {
+              res = JSON.parse(text);
+            } catch {
+              throw new Error(
+                'Respon server bukan JSON. Pastikan Apps Script di-deploy dengan akses "Anyone" dan mengembalikan ContentService JSON.',
+              );
+            }
+
+            if (res.result === "success") {
+              localStorage.removeItem(STORAGE_DRAFT_KEY);
+              document.getElementById("successRespondenName").textContent =
+                respondenName;
+              document.getElementById("successTimestamp").textContent =
+                "Terkirim pada " + new Date().toLocaleString("id-ID");
+              document.getElementById("surveyForm").classList.add("hidden");
+              document
+                .getElementById("urlWarningBanner")
+                .classList.add("hidden");
+              document
+                .getElementById("successScreen")
+                .classList.remove("hidden");
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            } else {
+              throw new Error(
+                res.error || "Gagal menyimpan data di Apps Script.",
+              );
+            }
+          } catch (err) {
+            showErrorAlert("Gagal Mengirim Data", err.message);
+          } finally {
+            btn.disabled = false;
+            btnText.textContent = "Kirim Data Survei";
+            icon.classList.remove("hidden");
+            spinner.classList.add("hidden");
+          }
+        });
+
+      function resetSurvey() {
+        document.getElementById("surveyForm").reset();
+        localStorage.removeItem(STORAGE_DRAFT_KEY);
+        document.getElementById("hidden_101").value = "";
+        document.querySelectorAll(".chk-101").forEach((cb) => {
+          cb.checked = false;
+          const lbl = cb.closest("label");
+          if (lbl)
+            lbl.classList.remove("border-emerald-500", "bg-emerald-50/50");
+        });
+        document
+          .querySelectorAll(".field-error")
+          .forEach((el) => el.classList.remove("field-error"));
+        document
+          .querySelectorAll(".step-panel[data-step]")
+          .forEach((p, i) => p.classList.toggle("hidden", i !== 0));
+        currentStep = 0;
+        updateKKVisibility();
+        updateUI();
+        hideErrorAlert();
+        checkUrlBanner();
+        document.getElementById("successScreen").classList.add("hidden");
+        document.getElementById("surveyForm").classList.remove("hidden");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      buildForm();
+    </script>
+  </body>
+</html>
