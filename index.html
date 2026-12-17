@@ -60,14 +60,22 @@
     <header
       class="bg-gradient-to-r from-emerald-800 via-emerald-700 to-teal-700 text-white sticky top-0 z-30 shadow-lg"
     >
-      <div class="max-w-2xl mx-auto px-4 pt-3.5 pb-3">
-        <div class="flex justify-between items-center gap-3">
-          <div class="flex items-center gap-3">
+      <div class="max-w-5xl mx-auto px-4 pt-3.5 pb-3">
+        <div class="flex flex-wrap justify-between items-center gap-3">
+          <div class="flex items-center gap-3 min-w-0">
             <div
-              class="w-10 h-10 rounded-xl bg-white/15 backdrop-blur-sm border border-white/20 flex items-center justify-center shrink-0"
+              id="brandLogoBox"
+              class="w-11 h-11 rounded-xl bg-white/15 backdrop-blur-sm border border-white/20 flex items-center justify-center shrink-0 overflow-hidden"
             >
+              <img
+                id="brandLogoImg"
+                src=""
+                alt="Logo Lembaga"
+                class="hidden w-full h-full object-contain bg-white p-0.5"
+              />
               <svg
-                class="w-5 h-5 text-emerald-100"
+                id="brandLogoFallback"
+                class="w-6 h-6 text-emerald-100"
                 fill="none"
                 stroke="currentColor"
                 viewBox="0 0 24 24"
@@ -80,22 +88,68 @@
                 />
               </svg>
             </div>
-            <div>
-              <h1
-                class="font-bold text-base sm:text-lg tracking-tight leading-tight"
-              >
-                Survei Mustahik
-              </h1>
+            <div class="min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <h1
+                  id="brandTitle"
+                  class="font-bold text-base sm:text-lg tracking-tight leading-tight truncate"
+                >
+                  Survei Mustahik
+                </h1>
+                <span
+                  id="brandOrgBadge"
+                  class="text-[11px] font-semibold bg-white/15 border border-white/20 text-emerald-50 px-2 py-0.5 rounded-full truncate max-w-[180px]"
+                >
+                  Lembaga Amil Zakat
+                </span>
+              </div>
               <p
                 id="stepSubtitle"
-                class="text-xs text-emerald-100/90 font-medium"
+                class="text-xs text-emerald-100/90 font-medium truncate"
               >
                 Bagian 1 dari 6
               </p>
             </div>
           </div>
 
-          <div class="flex items-center gap-2">
+          <div class="flex items-center gap-2 flex-wrap">
+            <!-- Mode Switcher -->
+            <div
+              class="flex items-center bg-emerald-950/35 p-1 rounded-xl border border-white/15 text-xs font-semibold"
+              role="tablist"
+              aria-label="Pilih Mode Aplikasi"
+            >
+              <button
+                type="button"
+                id="modeBtn-survey"
+                onclick="switchMode('survey')"
+                class="px-2.5 py-1.5 rounded-lg transition flex items-center gap-1.5 bg-white text-emerald-800 shadow-sm"
+              >
+                <span>Petugas</span>
+              </button>
+              <button
+                type="button"
+                id="modeBtn-admin"
+                onclick="switchMode('admin')"
+                class="px-2.5 py-1.5 rounded-lg transition flex items-center gap-1.5 text-emerald-100 hover:bg-white/10"
+              >
+                <span>Admin</span>
+                <span
+                  id="adminCountBadge"
+                  class="bg-amber-400 text-emerald-950 text-[10px] font-bold px-1.5 py-0.2 rounded-full"
+                  >0</span
+                >
+              </button>
+              <button
+                type="button"
+                id="modeBtn-cms"
+                onclick="switchMode('cms')"
+                class="px-2.5 py-1.5 rounded-lg transition flex items-center gap-1.5 text-emerald-100 hover:bg-white/10"
+              >
+                <span>CMS</span>
+              </button>
+            </div>
+
             <button
               type="button"
               id="configBtn"
@@ -122,7 +176,7 @@
                   d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
                 />
               </svg>
-              <span class="hidden sm:inline">Apps Script</span>
+              <span class="hidden md:inline">Apps Script</span>
             </button>
             <span
               id="progressBadge"
@@ -133,7 +187,7 @@
           </div>
         </div>
 
-        <!-- Step Indicator Pills -->
+        <!-- Step Indicator Pills (Survey Mode) -->
         <div
           id="stepPills"
           class="flex gap-1.5 mt-3 overflow-x-auto no-scrollbar pb-0.5"
@@ -141,7 +195,7 @@
       </div>
 
       <!-- Progress Bar -->
-      <div class="w-full bg-emerald-950/50 h-1.5">
+      <div id="progressBarWrap" class="w-full bg-emerald-950/50 h-1.5">
         <div
           id="progressBar"
           class="bg-gradient-to-r from-amber-300 to-amber-400 h-1.5 transition-all duration-300 ease-out"
@@ -150,9 +204,53 @@
       </div>
     </header>
 
-    <!-- Main Form -->
-    <main class="max-w-2xl mx-auto p-4 sm:py-6">
-      <!-- Warning if SCRIPT_URL is not configured -->
+    <!-- Main Container -->
+    <main class="max-w-5xl mx-auto p-4 sm:py-6">
+      <!-- ================= MODE 1: PETUGAS LAPANGAN ================= -->
+      <div id="view-survey" class="max-w-2xl mx-auto">
+        <!-- Info Lembaga & Petugas Lapangan -->
+        <div
+          class="mb-4 bg-white border border-slate-200/90 rounded-2xl p-4 shadow-sm space-y-3"
+        >
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <p
+                id="surveyOrgDesc"
+                class="text-xs sm:text-sm text-slate-600 leading-relaxed"
+              >
+                Instrumen pendataan dan evaluasi kondisi ekonomi, sosial, dan keagamaan mustahik.
+              </p>
+            </div>
+            <span
+              class="shrink-0 text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200"
+            >
+              Petugas Lapangan
+            </span>
+          </div>
+          <div
+            class="flex flex-col sm:flex-row sm:items-center gap-2 pt-2 border-t border-slate-100"
+          >
+            <label
+              for="surveyorNameInput"
+              class="text-xs font-semibold text-slate-600 shrink-0"
+              >Nama Petugas:</label
+            >
+            <input
+              type="text"
+              id="surveyorNameInput"
+              placeholder="Masukkan nama petugas lapangan..."
+              class="flex-1 px-3 py-1.5 text-xs sm:text-sm border border-slate-200 rounded-xl bg-slate-50 focus:bg-white focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+            />
+            <span
+              id="editingRecordBadge"
+              class="hidden text-xs font-semibold text-amber-700 bg-amber-50 border border-amber-200 px-2.5 py-1 rounded-lg"
+            >
+              Mode Edit Data
+            </span>
+          </div>
+        </div>
+
+        <!-- Warning if SCRIPT_URL is not configured -->
       <div
         id="urlWarningBanner"
         class="hidden mb-4 bg-amber-50 border border-amber-200 rounded-2xl p-4 flex items-start gap-3 shadow-sm"
@@ -375,6 +473,373 @@
           Input Responden Baru
         </button>
       </div>
+      </div>
+
+      <!-- ================= MODE 2: ADMIN (DATA & LEMBAGA) ================= -->
+      <section id="view-admin" class="hidden space-y-5">
+        <!-- Admin Sub-Navigation -->
+        <div
+          class="bg-white rounded-2xl border border-slate-200 p-2 flex flex-wrap items-center justify-between gap-2 shadow-sm"
+        >
+          <div class="flex items-center gap-1.5">
+            <button
+              type="button"
+              id="adminTabBtn-data"
+              onclick="switchAdminTab('data')"
+              class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-600 text-white shadow-sm transition"
+            >
+              Tabel Data Survei
+            </button>
+            <button
+              type="button"
+              id="adminTabBtn-brand"
+              onclick="switchAdminTab('brand')"
+              class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition"
+            >
+              Profil Lembaga &amp; Pengaturan
+            </button>
+          </div>
+          <div class="text-xs text-slate-500 px-2">
+            Total Data Lokal:
+            <strong id="adminTotalCount" class="text-slate-800">0</strong>
+          </div>
+        </div>
+
+        <!-- Admin Tab 1: Data Table & Export/Import -->
+        <div id="adminTab-data" class="space-y-4">
+          <!-- Export & Import Toolbar -->
+          <div
+            class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3"
+          >
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 class="font-bold text-slate-800 text-base">
+                  Manajemen Data &amp; Export / Import
+                </h2>
+                <p class="text-xs text-slate-500">
+                  Format file Export &amp; Import otomatis menyesuaikan kolom
+                  tabel data survei saat ini.
+                </p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onclick="exportDataCSV()"
+                  class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition inline-flex items-center gap-1.5 shadow-sm"
+                >
+                  <span>Export CSV</span>
+                </button>
+                <button
+                  type="button"
+                  onclick="exportDataExcel()"
+                  class="px-3 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold transition inline-flex items-center gap-1.5 shadow-sm"
+                >
+                  <span>Export Excel (.xls)</span>
+                </button>
+                <button
+                  type="button"
+                  onclick="exportDataJSON()"
+                  class="px-3 py-2 rounded-xl bg-slate-700 hover:bg-slate-800 text-white text-xs font-semibold transition inline-flex items-center gap-1.5 shadow-sm"
+                >
+                  <span>Export JSON</span>
+                </button>
+              </div>
+            </div>
+
+            <div
+              class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2"
+            >
+              <div class="flex flex-wrap items-center gap-2">
+                <label
+                  class="cursor-pointer px-3 py-2 rounded-xl border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-semibold transition inline-flex items-center gap-1.5"
+                >
+                  <span>Import CSV / JSON</span>
+                  <input
+                    type="file"
+                    id="importFileInput"
+                    accept=".csv,.json,text/csv,application/json"
+                    class="hidden"
+                    onchange="handleImportFileSelect(event)"
+                  />
+                </label>
+                <button
+                  type="button"
+                  onclick="downloadTemplateCSV()"
+                  class="px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition"
+                >
+                  Download Template CSV
+                </button>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onclick="syncAllPending()"
+                  class="px-3 py-2 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-semibold transition"
+                >
+                  Sync ke Google Sheets
+                </button>
+                <button
+                  type="button"
+                  onclick="clearAllRecords()"
+                  class="px-3 py-2 rounded-xl border border-red-200 bg-red-50 hover:bg-red-100 text-red-700 text-xs font-semibold transition"
+                >
+                  Hapus Semua Data
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Search & Filter -->
+          <div
+            class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col sm:flex-row gap-3"
+          >
+            <input
+              type="text"
+              id="adminSearchInput"
+              oninput="renderAdminTable()"
+              placeholder="Cari nama responden, NIK, petugas, atau kata kunci..."
+              class="flex-1 px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+            />
+            <select
+              id="adminSyncFilter"
+              onchange="renderAdminTable()"
+              class="px-3.5 py-2 border border-slate-300 rounded-xl text-sm bg-white focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+            >
+              <option value="all">Semua Status</option>
+              <option value="synced">Tersinkron (Sheets)</option>
+              <option value="local">Lokal / Belum Sync</option>
+            </select>
+          </div>
+
+          <!-- Data Table -->
+          <div
+            class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden"
+          >
+            <div class="overflow-x-auto max-h-[60vh]">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead
+                  id="adminTableHead"
+                  class="bg-slate-100 text-slate-700 sticky top-0 z-10 border-b border-slate-200"
+                ></thead>
+                <tbody
+                  id="adminTableBody"
+                  class="divide-y divide-slate-100 text-slate-700"
+                ></tbody>
+              </table>
+            </div>
+            <div
+              id="adminTableEmpty"
+              class="hidden p-10 text-center text-slate-500 text-sm"
+            >
+              Belum ada data survei tersimpan. Silakan isi form di mode
+              <strong>Petugas</strong> atau lakukan <strong>Import CSV/JSON</strong>.
+            </div>
+          </div>
+        </div>
+
+        <!-- Admin Tab 2: Brand & Lembaga Settings -->
+        <div
+          id="adminTab-brand"
+          class="hidden bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-5"
+        >
+          <div class="border-b border-slate-100 pb-3">
+            <h2 class="font-bold text-lg text-slate-800">
+              Profil Lembaga &amp; Pengaturan Admin
+            </h2>
+            <p class="text-xs text-slate-500 mt-0.5">
+              Ubah logo, nama lembaga, judul aplikasi, deskripsi, dan PIN
+              keamanan.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div class="space-y-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1"
+                  >Nama Lembaga / Instansi</label
+                >
+                <input
+                  type="text"
+                  id="brandInputOrg"
+                  placeholder="Contoh: BAZNAS Kab. Contoh"
+                  class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1"
+                  >Judul Aplikasi / Formulir</label
+                >
+                <input
+                  type="text"
+                  id="brandInputTitle"
+                  placeholder="Contoh: Survei Mustahik"
+                  class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1"
+                  >Deskripsi Lembaga / Survei</label
+                >
+                <textarea
+                  id="brandInputDesc"
+                  rows="3"
+                  placeholder="Deskripsi singkat lembaga atau tujuan survei..."
+                  class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+                ></textarea>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1"
+                  >PIN Mode Admin &amp; CMS (Opsional)</label
+                >
+                <input
+                  type="password"
+                  id="brandInputPin"
+                  placeholder="Kosongkan jika tanpa PIN"
+                  class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+                />
+                <p class="text-[11px] text-slate-400 mt-1">
+                  Jika diisi, akses ke mode Admin &amp; CMS akan meminta PIN ini.
+                </p>
+              </div>
+            </div>
+
+            <div class="space-y-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-2"
+                  >Logo Lembaga</label
+                >
+                <div
+                  class="flex items-center gap-4 p-4 border border-dashed border-slate-300 rounded-2xl bg-slate-50"
+                >
+                  <div
+                    class="w-16 h-16 rounded-xl bg-white border border-slate-200 flex items-center justify-center overflow-hidden shrink-0"
+                  >
+                    <img
+                      id="brandPreviewLogo"
+                      src=""
+                      alt="Preview Logo"
+                      class="hidden w-full h-full object-contain p-1"
+                    />
+                    <span
+                      id="brandPreviewEmpty"
+                      class="text-[11px] text-slate-400 text-center px-1"
+                      >Default</span
+                    >
+                  </div>
+                  <div class="space-y-2 flex-1">
+                    <label
+                      class="cursor-pointer inline-block px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition"
+                    >
+                      Upload Logo (PNG/JPG/SVG)
+                      <input
+                        type="file"
+                        id="brandLogoFile"
+                        accept="image/*"
+                        class="hidden"
+                        onchange="handleLogoUpload(event)"
+                      />
+                    </label>
+                    <button
+                      type="button"
+                      onclick="resetBrandLogo()"
+                      class="ml-1 px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-slate-600 text-xs font-semibold transition"
+                    >
+                      Reset Logo
+                    </button>
+                    <p class="text-[11px] text-slate-500">
+                      Disarankan gambar persegi maks. 500KB agar tersimpan
+                      ringan di browser.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2">
+                <p class="text-xs font-bold text-slate-700">
+                  Integrasi Google Apps Script
+                </p>
+                <p class="text-xs text-slate-500">
+                  Atur URL Web App untuk sinkronisasi data otomatis ke Google
+                  Spreadsheet.
+                </p>
+                <button
+                  type="button"
+                  onclick="openConfigModal()"
+                  class="px-3.5 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-xs font-semibold text-slate-700 transition"
+                >
+                  Buka Pengaturan Apps Script
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="pt-4 border-t border-slate-100 flex justify-end gap-2">
+            <button
+              type="button"
+              onclick="saveBrandSettings()"
+              class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm transition"
+            >
+              Simpan Profil Lembaga
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= MODE 3: CMS (FORM BUILDER) ================= -->
+      <section id="view-cms" class="hidden max-w-4xl mx-auto space-y-5">
+        <div
+          class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm flex flex-wrap items-center justify-between gap-3"
+        >
+          <div>
+            <h2 class="font-bold text-lg text-slate-800">
+              CMS — Pengelola Struktur Formulir Survei
+            </h2>
+            <p class="text-xs text-slate-500">
+              Tambah, ubah, hapus, atau urutkan bagian dan pertanyaan survei.
+              Perubahan langsung memperbarui form Petugas &amp; kolom Tabel Data.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onclick="openCmsSectionModal(-1)"
+              class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition"
+            >
+              + Tambah Bagian
+            </button>
+            <button
+              type="button"
+              onclick="exportCmsBundle()"
+              class="px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition"
+            >
+              Export Konfigurasi
+            </button>
+            <label
+              class="cursor-pointer px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition"
+            >
+              Import Konfigurasi
+              <input
+                type="file"
+                accept=".json,application/json"
+                class="hidden"
+                onchange="importCmsBundle(event)"
+              />
+            </label>
+            <button
+              type="button"
+              onclick="resetCmsToDefault()"
+              class="px-3 py-2 rounded-xl border border-red-200 bg-red-50 hover:bg-red-100 text-red-700 text-xs font-semibold transition"
+            >
+              Reset Default
+            </button>
+          </div>
+        </div>
+
+        <div id="cmsSectionsList" class="space-y-4"></div>
+      </section>
     </main>
 
     <!-- Modal Pengaturan Google Apps Script -->
@@ -512,12 +977,358 @@ function doPost(e) {
       </div>
     </div>
 
+    <!-- Modal Detail Data Responden -->
+    <div
+      id="recordDetailModal"
+      class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4"
+    >
+      <div
+        class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[88vh] flex flex-col overflow-hidden"
+      >
+        <div
+          class="flex justify-between items-center px-6 py-4 border-b border-slate-100"
+        >
+          <div>
+            <h3 class="font-bold text-lg text-slate-800" id="detailModalTitle">
+              Detail Data Survei
+            </h3>
+            <p class="text-xs text-slate-500" id="detailModalMeta"></p>
+          </div>
+          <button
+            type="button"
+            onclick="closeRecordDetailModal()"
+            class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-500 flex items-center justify-center text-xl"
+          >
+            &times;
+          </button>
+        </div>
+        <div
+          id="detailModalBody"
+          class="p-6 overflow-y-auto divide-y divide-slate-100 text-xs sm:text-sm"
+        ></div>
+        <div
+          class="px-6 py-3 border-t border-slate-100 bg-slate-50 flex justify-end gap-2"
+        >
+          <button
+            type="button"
+            onclick="closeRecordDetailModal()"
+            class="px-4 py-2 rounded-xl border border-slate-300 bg-white text-sm font-semibold text-slate-700 hover:bg-slate-50"
+          >
+            Tutup
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal Preview Import Data -->
+    <div
+      id="importModal"
+      class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4"
+    >
+      <div
+        class="bg-white rounded-2xl shadow-2xl max-w-3xl w-full max-h-[88vh] flex flex-col overflow-hidden"
+      >
+        <div
+          class="flex justify-between items-center px-6 py-4 border-b border-slate-100"
+        >
+          <div>
+            <h3 class="font-bold text-lg text-slate-800">
+              Preview Import Data Tabel
+            </h3>
+            <p class="text-xs text-slate-500" id="importSummaryText"></p>
+          </div>
+          <button
+            type="button"
+            onclick="closeImportModal()"
+            class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-500 flex items-center justify-center text-xl"
+          >
+            &times;
+          </button>
+        </div>
+        <div class="p-6 overflow-y-auto space-y-4">
+          <div
+            id="importColMatchInfo"
+            class="text-xs bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl p-3"
+          ></div>
+          <div class="overflow-x-auto border border-slate-200 rounded-xl">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead
+                id="importPreviewHead"
+                class="bg-slate-100 text-slate-700"
+              ></thead>
+              <tbody
+                id="importPreviewBody"
+                class="divide-y divide-slate-100"
+              ></tbody>
+            </table>
+          </div>
+        </div>
+        <div
+          class="px-6 py-4 border-t border-slate-100 bg-slate-50 flex flex-wrap justify-between items-center gap-2"
+        >
+          <button
+            type="button"
+            onclick="closeImportModal()"
+            class="px-4 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-50"
+          >
+            Batal
+          </button>
+          <div class="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onclick="confirmImportData('append')"
+              class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold"
+            >
+              Gabungkan (Append)
+            </button>
+            <button
+              type="button"
+              onclick="confirmImportData('replace')"
+              class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs sm:text-sm font-semibold"
+            >
+              Ganti Semua Data (Replace)
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal CMS Section -->
+    <div
+      id="cmsSectionModal"
+      class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4"
+    >
+      <div
+        class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 space-y-4"
+      >
+        <div class="flex justify-between items-center border-b border-slate-100 pb-3">
+          <h3 class="font-bold text-lg text-slate-800" id="cmsSecModalTitle">
+            Tambah Bagian Survei
+          </h3>
+          <button
+            type="button"
+            onclick="closeCmsSectionModal()"
+            class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-500 flex items-center justify-center text-xl"
+          >
+            &times;
+          </button>
+        </div>
+        <div class="space-y-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1"
+              >Label Singkat (Pill Tab) *</label
+            >
+            <input
+              type="text"
+              id="cmsSecShortTitle"
+              placeholder="Contoh: Identitas"
+              class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+            />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1"
+              >Judul Bagian *</label
+            >
+            <input
+              type="text"
+              id="cmsSecTitle"
+              placeholder="Contoh: 1. Identitas Responden & Keluarga"
+              class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+            />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1"
+              >Deskripsi Bagian</label
+            >
+            <textarea
+              id="cmsSecDesc"
+              rows="2"
+              placeholder="Keterangan singkat bagian ini..."
+              class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+            ></textarea>
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+          <button
+            type="button"
+            onclick="closeCmsSectionModal()"
+            class="px-4 py-2 rounded-xl border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+          >
+            Batal
+          </button>
+          <button
+            type="button"
+            onclick="saveCmsSection()"
+            class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold"
+          >
+            Simpan Bagian
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal CMS Field -->
+    <div
+      id="cmsFieldModal"
+      class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4"
+    >
+      <div
+        class="bg-white rounded-2xl shadow-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 space-y-4"
+      >
+        <div class="flex justify-between items-center border-b border-slate-100 pb-3">
+          <h3 class="font-bold text-lg text-slate-800" id="cmsFldModalTitle">
+            Tambah Pertanyaan / Field
+          </h3>
+          <button
+            type="button"
+            onclick="closeCmsFieldModal()"
+            class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-500 flex items-center justify-center text-xl"
+          >
+            &times;
+          </button>
+        </div>
+        <div class="space-y-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1"
+              >Nama Pertanyaan / Kolom Tabel *</label
+            >
+            <input
+              type="text"
+              id="cmsFldName"
+              placeholder="Contoh: 102. Status Tempat Tinggal"
+              class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+            />
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1"
+                >Tipe Input *</label
+              >
+              <select
+                id="cmsFldType"
+                onchange="toggleCmsOptionsBox()"
+                class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm bg-white focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+              >
+                <option value="text">Teks Singkat (text)</option>
+                <option value="textarea">Teks Panjang (textarea)</option>
+                <option value="number">Angka (number)</option>
+                <option value="currency">Rupiah (currency)</option>
+                <option value="tel">Nomor HP / Telp (tel)</option>
+                <option value="select">Pilihan Dropdown (select)</option>
+                <option value="checkbox">Pilihan Ganda (checkbox)</option>
+              </select>
+            </div>
+            <div class="flex items-end pb-2">
+              <label class="inline-flex items-center gap-2 cursor-pointer text-sm font-medium text-slate-700">
+                <input
+                  type="checkbox"
+                  id="cmsFldReq"
+                  class="w-4 h-4 text-emerald-600 rounded border-slate-300"
+                />
+                Wajib Diisi (Required)
+              </label>
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1"
+              >Placeholder (Opsional)</label
+            >
+            <input
+              type="text"
+              id="cmsFldPh"
+              placeholder="Petunjuk isian..."
+              class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+            />
+          </div>
+          <div id="cmsFldOptsBox" class="hidden">
+            <label class="block text-xs font-semibold text-slate-700 mb-1"
+              >Daftar Pilihan (1 baris = 1 pilihan)</label
+            >
+            <textarea
+              id="cmsFldOpts"
+              rows="4"
+              placeholder="Pilihan 1&#10;Pilihan 2&#10;Pilihan 3"
+              class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+            ></textarea>
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+          <button
+            type="button"
+            onclick="closeCmsFieldModal()"
+            class="px-4 py-2 rounded-xl border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+          >
+            Batal
+          </button>
+          <button
+            type="button"
+            onclick="saveCmsField()"
+            class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold"
+          >
+            Simpan Pertanyaan
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal PIN Keamanan -->
+    <div
+      id="pinModal"
+      class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4"
+    >
+      <div class="bg-white rounded-2xl shadow-2xl max-w-xs w-full p-6 space-y-4">
+        <h3 class="font-bold text-base text-slate-800">Masukkan PIN Akses</h3>
+        <p class="text-xs text-slate-500">
+          Mode Admin &amp; CMS dilindungi PIN oleh pengelola lembaga.
+        </p>
+        <input
+          type="password"
+          id="pinModalInput"
+          placeholder="Masukkan PIN..."
+          onkeydown="if(event.key==='Enter') submitPinModal()"
+          class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+        />
+        <p id="pinModalError" class="hidden text-xs text-red-600 font-medium">
+          PIN salah. Silakan coba lagi.
+        </p>
+        <div class="flex justify-end gap-2">
+          <button
+            type="button"
+            onclick="closePinModal()"
+            class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700"
+          >
+            Batal
+          </button>
+          <button
+            type="button"
+            onclick="submitPinModal()"
+            class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold"
+          >
+            Masuk
+          </button>
+        </div>
+      </div>
+    </div>
+
     <script>
       // GANTI DENGAN URL APLIKASI WEB DARI APPS SCRIPT ANDA
       const DEFAULT_SCRIPT_URL =
         "https://script.google.com/macros/s/AKfycbynGJqIuA_UpygCNcUO2125XW-PDkKMB-X3QUf2F9xMfQSYfEC0VtaTnH2uG4SI5GouEw/exec";
       const STORAGE_URL_KEY = "mustahik_script_url";
       const STORAGE_DRAFT_KEY = "mustahik_survey_draft";
+      const STORAGE_BRAND_KEY = "mustahik_brand_config";
+      const STORAGE_CMS_KEY = "mustahik_cms_sections";
+      const STORAGE_RECORDS_KEY = "mustahik_survey_records";
+      const STORAGE_SURVEYOR_KEY = "mustahik_surveyor_name";
+
+      const DEFAULT_BRAND = {
+        orgName: "Lembaga Amil Zakat",
+        appTitle: "Survei Mustahik",
+        description:
+          "Instrumen pendataan dan evaluasi kondisi ekonomi, sosial, dan keagamaan mustahik.",
+        logoDataUrl: "",
+        adminPin: "",
+      };
 
       function getScriptUrl() {
         const saved = localStorage.getItem(STORAGE_URL_KEY);
@@ -541,7 +1352,7 @@ function doPost(e) {
         "Sangat Percaya",
       ];
 
-      const SECTIONS = [
+      const DEFAULT_SECTIONS = [
         {
           shortTitle: "Identitas",
           title: "1. Identitas Responden & Keluarga",
@@ -1445,6 +2256,46 @@ function doPost(e) {
         },
       ];
 
+      function cloneDefaultSections() {
+        return JSON.parse(JSON.stringify(DEFAULT_SECTIONS));
+      }
+
+      function loadCmsSections() {
+        try {
+          const raw = localStorage.getItem(STORAGE_CMS_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+          }
+        } catch (e) {}
+        return cloneDefaultSections();
+      }
+
+      function loadBrandConfig() {
+        try {
+          const raw = localStorage.getItem(STORAGE_BRAND_KEY);
+          if (raw) return { ...DEFAULT_BRAND, ...JSON.parse(raw) };
+        } catch (e) {}
+        return { ...DEFAULT_BRAND };
+      }
+
+      function loadRecords() {
+        try {
+          const raw = localStorage.getItem(STORAGE_RECORDS_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) return parsed;
+          }
+        } catch (e) {}
+        return [];
+      }
+
+      let SECTIONS = loadCmsSections();
+      let BRAND_CONFIG = loadBrandConfig();
+      let SURVEY_RECORDS = loadRecords();
+      let currentMode = "survey";
+      let editingRecordId = null;
+      let pendingPinTargetMode = null;
       let currentStep = 0;
 
       function formatRupiah(val) {
@@ -1536,17 +2387,17 @@ function doPost(e) {
               wrap.appendChild(sel);
             } else if (f.type === "checkbox") {
               const box = document.createElement("div");
-              box.id = "box_101";
+              box.dataset.checkboxGroup = f.name;
               box.className =
                 "grid grid-cols-1 sm:grid-cols-2 gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200";
 
               const hidden = document.createElement("input");
               hidden.type = "hidden";
               hidden.name = f.name;
-              hidden.id = "hidden_101";
+              hidden.dataset.checkboxHidden = f.name;
               if (f.req) hidden.required = true;
 
-              f.opts.forEach((o) => {
+              (f.opts || []).forEach((o) => {
                 const lbl = document.createElement("label");
                 lbl.className =
                   "flex items-center gap-2.5 p-2.5 rounded-lg bg-white border border-slate-200 hover:border-emerald-400 text-sm cursor-pointer transition select-none";
@@ -1555,10 +2406,10 @@ function doPost(e) {
                 cb.type = "checkbox";
                 cb.value = o;
                 cb.className =
-                  "w-4 h-4 accent-emerald-600 rounded chk-101 shrink-0";
+                  "w-4 h-4 accent-emerald-600 rounded shrink-0";
                 cb.addEventListener("change", () => {
                   const vals = Array.from(
-                    document.querySelectorAll(".chk-101:checked"),
+                    box.querySelectorAll('input[type="checkbox"]:checked'),
                   ).map((c) => c.value);
                   hidden.value = vals.join(", ");
                   box.classList.remove("field-error");
@@ -1630,8 +2481,9 @@ function doPost(e) {
 
         // Conditional Kepala Keluarga listener
         const isKK = document.getElementById("isKK");
-        isKK.addEventListener("change", updateKKVisibility);
+        if (isKK) isKK.addEventListener("change", updateKKVisibility);
 
+        if (currentStep >= SECTIONS.length) currentStep = 0;
         buildStepPills();
         restoreDraft();
         updateKKVisibility();
@@ -1719,15 +2571,18 @@ function doPost(e) {
         );
         if (!panel) return true;
 
-        const h101 = panel.querySelector("#hidden_101");
-        if (h101 && h101.required && !h101.value) {
-          const box101 = panel.querySelector("#box_101");
-          if (box101) box101.classList.add("field-error");
-          showErrorAlert(
-            "Bidang Program Wajib Diisi",
-            "Pilih minimal satu Bidang Program Mustahik (101).",
-          );
-          return false;
+        for (const hiddenChk of panel.querySelectorAll(
+          'input[type="hidden"][data-checkbox-hidden]',
+        )) {
+          if (hiddenChk.required && !hiddenChk.value) {
+            const box = hiddenChk.closest("[data-checkbox-group]");
+            if (box) box.classList.add("field-error");
+            showErrorAlert(
+              "Pilihan Wajib Diisi",
+              `Pilih minimal satu opsi untuk "${hiddenChk.name}".`,
+            );
+            return false;
+          }
         }
 
         for (let el of panel.querySelectorAll("input, select, textarea")) {
@@ -1764,9 +2619,12 @@ function doPost(e) {
 
       function updateUI() {
         const total = SECTIONS.length;
+        if (total === 0) return;
         const pct = Math.round(((currentStep + 1) / total) * 100);
-        document.getElementById("stepSubtitle").textContent =
-          `Bagian ${currentStep + 1} dari ${total} — ${SECTIONS[currentStep].shortTitle}`;
+        if (currentMode === "survey") {
+          document.getElementById("stepSubtitle").textContent =
+            `Bagian ${currentStep + 1} dari ${total} — ${SECTIONS[currentStep].shortTitle}`;
+        }
         document.getElementById("progressBadge").textContent = `${pct}%`;
         document.getElementById("progressBar").style.width = `${pct}%`;
 
@@ -1818,17 +2676,22 @@ function doPost(e) {
           Object.entries(data).forEach(([key, val]) => {
             const el = form.elements[key];
             if (!el) return;
-            if (key === "101. Bidang Program Mustahik") {
+            if (el.dataset && el.dataset.checkboxHidden) {
               el.value = val;
-              const selected = val.split(", ").filter(Boolean);
-              document.querySelectorAll(".chk-101").forEach((cb) => {
-                cb.checked = selected.includes(cb.value);
-                const lbl = cb.closest("label");
-                if (lbl) {
-                  lbl.classList.toggle("border-emerald-500", cb.checked);
-                  lbl.classList.toggle("bg-emerald-50/50", cb.checked);
-                }
-              });
+              const selected = String(val || "")
+                .split(", ")
+                .filter(Boolean);
+              const box = el.closest("[data-checkbox-group]");
+              if (box) {
+                box.querySelectorAll('input[type="checkbox"]').forEach((cb) => {
+                  cb.checked = selected.includes(cb.value);
+                  const lbl = cb.closest("label");
+                  if (lbl) {
+                    lbl.classList.toggle("border-emerald-500", cb.checked);
+                    lbl.classList.toggle("bg-emerald-50/50", cb.checked);
+                  }
+                });
+              }
             } else {
               el.value = val;
               el.dispatchEvent(new Event("input"));
@@ -1927,50 +2790,77 @@ function doPost(e) {
 
           try {
             const formData = new FormData(e.target);
-            const respondenName = formData.get("Nama Responden") || "";
-            const payload = new URLSearchParams(formData);
+            const respondenName =
+              formData.get("Nama Responden") ||
+              formData.entries().next().value?.[1] ||
+              "Responden";
+            const surveyorName =
+              document.getElementById("surveyorNameInput").value.trim() ||
+              "Petugas Lapangan";
+            localStorage.setItem(STORAGE_SURVEYOR_KEY, surveyorName);
 
-            const response = await fetch(scriptUrl, {
-              method: "POST",
-              body: payload,
-              redirect: "follow",
+            const recordData = {};
+            formData.forEach((val, key) => {
+              recordData[key] = val;
             });
 
-            const text = await response.text();
-            let res;
-            try {
-              res = JSON.parse(text);
-            } catch {
-              throw new Error(
-                'Respon server bukan JSON. Pastikan Apps Script di-deploy dengan akses "Anyone" dan mengembalikan ContentService JSON.',
-              );
+            let syncStatus = "local";
+            let syncErrorMsg = "";
+            const hasValidUrl =
+              scriptUrl &&
+              scriptUrl !== "PASTE_URL_WEB_APP_ANDA_DI_SINI" &&
+              scriptUrl.startsWith("http");
+
+            if (hasValidUrl) {
+              try {
+                const payload = new URLSearchParams(formData);
+                const response = await fetch(scriptUrl, {
+                  method: "POST",
+                  body: payload,
+                  redirect: "follow",
+                });
+                const text = await response.text();
+                const res = JSON.parse(text);
+                if (res.result === "success") {
+                  syncStatus = "synced";
+                } else {
+                  syncErrorMsg = res.error || "Apps Script mengembalikan error.";
+                }
+              } catch (netErr) {
+                syncErrorMsg = netErr.message;
+              }
             }
 
-            if (res.result === "success") {
-              localStorage.removeItem(STORAGE_DRAFT_KEY);
-              document.getElementById("successRespondenName").textContent =
-                respondenName;
-              document.getElementById("successTimestamp").textContent =
-                "Terkirim pada " + new Date().toLocaleString("id-ID");
-              document.getElementById("surveyForm").classList.add("hidden");
-              document
-                .getElementById("urlWarningBanner")
-                .classList.add("hidden");
-              document
-                .getElementById("successScreen")
-                .classList.remove("hidden");
-              window.scrollTo({ top: 0, behavior: "smooth" });
+            upsertSurveyRecord({
+              id: editingRecordId,
+              surveyor: surveyorName,
+              syncStatus,
+              data: recordData,
+            });
+            editingRecordId = null;
+            document.getElementById("editingRecordBadge").classList.add("hidden");
+
+            localStorage.removeItem(STORAGE_DRAFT_KEY);
+            document.getElementById("successRespondenName").textContent =
+              respondenName;
+            const successDesc = document.querySelector("#successScreen p");
+            if (syncStatus === "synced") {
+              successDesc.innerHTML = `Data survei responden <span id="successRespondenName" class="font-semibold text-slate-800">${escapeHtml(respondenName)}</span> telah tersimpan di perangkat &amp; terkirim ke Google Spreadsheet.`;
             } else {
-              throw new Error(
-                res.error || "Gagal menyimpan data di Apps Script.",
-              );
+              successDesc.innerHTML = `Data survei responden <span id="successRespondenName" class="font-semibold text-slate-800">${escapeHtml(respondenName)}</span> telah <strong>tersimpan secara lokal</strong> di perangkat (Mode Offline / belum tersinkron ke Sheets${syncErrorMsg ? ": " + escapeHtml(syncErrorMsg) : ""}). Anda dapat mengelola, export, atau sync ulang di menu <strong>Admin</strong>.`;
             }
+            document.getElementById("successTimestamp").textContent =
+              "Disimpan pada " + new Date().toLocaleString("id-ID");
+            document.getElementById("surveyForm").classList.add("hidden");
+            document
+              .getElementById("urlWarningBanner")
+              .classList.add("hidden");
+            document
+              .getElementById("successScreen")
+              .classList.remove("hidden");
+            window.scrollTo({ top: 0, behavior: "smooth" });
           } catch (err) {
-            const msg =
-              err.message === "Failed to fetch"
-                ? 'Koneksi diblokir CORS atau gagal terhubung ke Google Apps Script. Pastikan pada Google Apps Script: (1) Deploy > Manage deployments > Who has access disetel ke "Anyone" (Siapa saja), (2) sudah klik Deploy versi baru setelah edit kode, dan (3) fungsi doPost(e) tidak error.'
-                : err.message;
-            showErrorAlert("Gagal Mengirim Data", msg);
+            showErrorAlert("Gagal Menyimpan Data", err.message);
           } finally {
             btn.disabled = false;
             btnText.textContent = "Kirim Data Survei";
@@ -1980,15 +2870,23 @@ function doPost(e) {
         });
 
       function resetSurvey() {
+        editingRecordId = null;
+        document.getElementById("editingRecordBadge").classList.add("hidden");
         document.getElementById("surveyForm").reset();
         localStorage.removeItem(STORAGE_DRAFT_KEY);
-        document.getElementById("hidden_101").value = "";
-        document.querySelectorAll(".chk-101").forEach((cb) => {
-          cb.checked = false;
-          const lbl = cb.closest("label");
-          if (lbl)
-            lbl.classList.remove("border-emerald-500", "bg-emerald-50/50");
-        });
+        document
+          .querySelectorAll('input[type="hidden"][data-checkbox-hidden]')
+          .forEach((h) => {
+            h.value = "";
+          });
+        document
+          .querySelectorAll('[data-checkbox-group] input[type="checkbox"]')
+          .forEach((cb) => {
+            cb.checked = false;
+            const lbl = cb.closest("label");
+            if (lbl)
+              lbl.classList.remove("border-emerald-500", "bg-emerald-50/50");
+          });
         document
           .querySelectorAll(".field-error")
           .forEach((el) => el.classList.remove("field-error"));
@@ -2005,6 +2903,1077 @@ function doPost(e) {
         window.scrollTo({ top: 0, behavior: "smooth" });
       }
 
+      // ================= UTILITIES =================
+      function escapeHtml(str) {
+        return String(str ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function saveRecordsToStorage() {
+        localStorage.setItem(
+          STORAGE_RECORDS_KEY,
+          JSON.stringify(SURVEY_RECORDS),
+        );
+        updateRecordBadges();
+      }
+
+      function updateRecordBadges() {
+        const count = SURVEY_RECORDS.length;
+        const badge = document.getElementById("adminCountBadge");
+        const totalEl = document.getElementById("adminTotalCount");
+        if (badge) badge.textContent = count;
+        if (totalEl) totalEl.textContent = count;
+      }
+
+      function upsertSurveyRecord({ id, surveyor, syncStatus, data, timestamp }) {
+        const nowIso = timestamp || new Date().toISOString();
+        if (id) {
+          const idx = SURVEY_RECORDS.findIndex((r) => r.id === id);
+          if (idx !== -1) {
+            SURVEY_RECORDS[idx] = {
+              ...SURVEY_RECORDS[idx],
+              surveyor: surveyor || SURVEY_RECORDS[idx].surveyor,
+              syncStatus: syncStatus || SURVEY_RECORDS[idx].syncStatus,
+              timestamp: nowIso,
+              data,
+            };
+            saveRecordsToStorage();
+            return SURVEY_RECORDS[idx];
+          }
+        }
+        const newRec = {
+          id: id || "REC-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6).toUpperCase(),
+          timestamp: nowIso,
+          surveyor: surveyor || "Petugas Lapangan",
+          syncStatus: syncStatus || "local",
+          data,
+        };
+        SURVEY_RECORDS.unshift(newRec);
+        saveRecordsToStorage();
+        return newRec;
+      }
+
+      // ================= BRANDING & MODE SWITCHER =================
+      function applyBrandConfig() {
+        document.getElementById("brandTitle").textContent =
+          BRAND_CONFIG.appTitle || DEFAULT_BRAND.appTitle;
+        document.getElementById("brandOrgBadge").textContent =
+          BRAND_CONFIG.orgName || DEFAULT_BRAND.orgName;
+        document.getElementById("surveyOrgDesc").textContent =
+          BRAND_CONFIG.description || DEFAULT_BRAND.description;
+        document.title = `${BRAND_CONFIG.appTitle || DEFAULT_BRAND.appTitle} — ${BRAND_CONFIG.orgName || DEFAULT_BRAND.orgName}`;
+
+        const img = document.getElementById("brandLogoImg");
+        const fallback = document.getElementById("brandLogoFallback");
+        const prevImg = document.getElementById("brandPreviewLogo");
+        const prevEmpty = document.getElementById("brandPreviewEmpty");
+
+        if (BRAND_CONFIG.logoDataUrl) {
+          img.src = BRAND_CONFIG.logoDataUrl;
+          img.classList.remove("hidden");
+          fallback.classList.add("hidden");
+          if (prevImg) {
+            prevImg.src = BRAND_CONFIG.logoDataUrl;
+            prevImg.classList.remove("hidden");
+            prevEmpty.classList.add("hidden");
+          }
+        } else {
+          img.classList.add("hidden");
+          fallback.classList.remove("hidden");
+          if (prevImg) {
+            prevImg.classList.add("hidden");
+            prevEmpty.classList.remove("hidden");
+          }
+        }
+
+        document.getElementById("brandInputOrg").value =
+          BRAND_CONFIG.orgName || "";
+        document.getElementById("brandInputTitle").value =
+          BRAND_CONFIG.appTitle || "";
+        document.getElementById("brandInputDesc").value =
+          BRAND_CONFIG.description || "";
+        document.getElementById("brandInputPin").value =
+          BRAND_CONFIG.adminPin || "";
+      }
+
+      function switchMode(mode, skipPin = false) {
+        if (
+          !skipPin &&
+          (mode === "admin" || mode === "cms") &&
+          BRAND_CONFIG.adminPin &&
+          currentMode === "survey"
+        ) {
+          pendingPinTargetMode = mode;
+          document.getElementById("pinModalInput").value = "";
+          document.getElementById("pinModalError").classList.add("hidden");
+          document.getElementById("pinModal").classList.remove("hidden");
+          setTimeout(() => document.getElementById("pinModalInput").focus(), 50);
+          return;
+        }
+
+        currentMode = mode;
+        ["survey", "admin", "cms"].forEach((m) => {
+          const view = document.getElementById(`view-${m}`);
+          const btn = document.getElementById(`modeBtn-${m}`);
+          if (view) view.classList.toggle("hidden", m !== mode);
+          if (btn) {
+            if (m === mode) {
+              btn.className =
+                "px-2.5 py-1.5 rounded-lg transition flex items-center gap-1.5 bg-white text-emerald-800 shadow-sm";
+            } else {
+              btn.className =
+                "px-2.5 py-1.5 rounded-lg transition flex items-center gap-1.5 text-emerald-100 hover:bg-white/10";
+            }
+          }
+        });
+
+        const isSurvey = mode === "survey";
+        document.getElementById("stepPills").classList.toggle("hidden", !isSurvey);
+        document
+          .getElementById("progressBarWrap")
+          .classList.toggle("hidden", !isSurvey);
+        document
+          .getElementById("progressBadge")
+          .classList.toggle("hidden", !isSurvey);
+
+        if (mode === "survey") {
+          updateUI();
+        } else if (mode === "admin") {
+          document.getElementById("stepSubtitle").textContent =
+            "Mode Admin — Pengelola Data & Profil Lembaga";
+          renderAdminTable();
+        } else if (mode === "cms") {
+          document.getElementById("stepSubtitle").textContent =
+            "Mode CMS — Pengelola Struktur Formulir";
+          renderCmsSections();
+        }
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      function closePinModal() {
+        pendingPinTargetMode = null;
+        document.getElementById("pinModal").classList.add("hidden");
+      }
+
+      function submitPinModal() {
+        const val = document.getElementById("pinModalInput").value;
+        if (val === BRAND_CONFIG.adminPin) {
+          const target = pendingPinTargetMode || "admin";
+          closePinModal();
+          switchMode(target, true);
+        } else {
+          document.getElementById("pinModalError").classList.remove("hidden");
+        }
+      }
+
+      // ================= ADMIN: BRANDING & SETTINGS =================
+      function switchAdminTab(tab) {
+        ["data", "brand"].forEach((t) => {
+          document
+            .getElementById(`adminTab-${t}`)
+            .classList.toggle("hidden", t !== tab);
+          const btn = document.getElementById(`adminTabBtn-${t}`);
+          if (t === tab) {
+            btn.className =
+              "px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-600 text-white shadow-sm transition";
+          } else {
+            btn.className =
+              "px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition";
+          }
+        });
+      }
+
+      function handleLogoUpload(e) {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        if (file.size > 800 * 1024) {
+          alert("Ukuran logo terlalu besar (maksimal 800KB).");
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          BRAND_CONFIG.logoDataUrl = ev.target.result;
+          localStorage.setItem(STORAGE_BRAND_KEY, JSON.stringify(BRAND_CONFIG));
+          applyBrandConfig();
+        };
+        reader.readAsDataURL(file);
+      }
+
+      function resetBrandLogo() {
+        BRAND_CONFIG.logoDataUrl = "";
+        localStorage.setItem(STORAGE_BRAND_KEY, JSON.stringify(BRAND_CONFIG));
+        applyBrandConfig();
+      }
+
+      function saveBrandSettings() {
+        BRAND_CONFIG.orgName =
+          document.getElementById("brandInputOrg").value.trim() ||
+          DEFAULT_BRAND.orgName;
+        BRAND_CONFIG.appTitle =
+          document.getElementById("brandInputTitle").value.trim() ||
+          DEFAULT_BRAND.appTitle;
+        BRAND_CONFIG.description =
+          document.getElementById("brandInputDesc").value.trim() ||
+          DEFAULT_BRAND.description;
+        BRAND_CONFIG.adminPin = document
+          .getElementById("brandInputPin")
+          .value.trim();
+
+        localStorage.setItem(STORAGE_BRAND_KEY, JSON.stringify(BRAND_CONFIG));
+        applyBrandConfig();
+        alert("Profil lembaga dan pengaturan admin berhasil disimpan!");
+      }
+
+      // ================= ADMIN: DATA TABLE & ACTIONS =================
+      function getAllFieldNames() {
+        const names = [];
+        SECTIONS.forEach((sec) => {
+          (sec.fields || []).forEach((f) => {
+            if (!names.includes(f.name)) names.push(f.name);
+          });
+        });
+        return names;
+      }
+
+      function getTableColumns() {
+        return [
+          "ID",
+          "Waktu Input",
+          "Petugas Lapangan",
+          "Status Sync",
+          ...getAllFieldNames(),
+        ];
+      }
+
+      function renderAdminTable() {
+        updateRecordBadges();
+        const thead = document.getElementById("adminTableHead");
+        const tbody = document.getElementById("adminTableBody");
+        const emptyBox = document.getElementById("adminTableEmpty");
+
+        const search = (
+          document.getElementById("adminSearchInput")?.value || ""
+        )
+          .toLowerCase()
+          .trim();
+        const statusFilter =
+          document.getElementById("adminSyncFilter")?.value || "all";
+
+        const fieldNames = getAllFieldNames();
+        const previewCols = fieldNames.slice(0, 6);
+
+        thead.innerHTML = `
+          <tr>
+            <th class="px-3 py-2.5 font-bold whitespace-nowrap">Aksi</th>
+            <th class="px-3 py-2.5 font-bold whitespace-nowrap">Waktu Input</th>
+            <th class="px-3 py-2.5 font-bold whitespace-nowrap">Petugas</th>
+            <th class="px-3 py-2.5 font-bold whitespace-nowrap">Status</th>
+            ${previewCols
+              .map(
+                (col) =>
+                  `<th class="px-3 py-2.5 font-bold whitespace-nowrap max-w-[180px] truncate" title="${escapeHtml(col)}">${escapeHtml(col)}</th>`,
+              )
+              .join("")}
+            ${fieldNames.length > 6 ? `<th class="px-3 py-2.5 font-bold whitespace-nowrap text-slate-400">+${fieldNames.length - 6} kolom</th>` : ""}
+          </tr>
+        `;
+
+        const filtered = SURVEY_RECORDS.filter((rec) => {
+          if (statusFilter !== "all" && rec.syncStatus !== statusFilter)
+            return false;
+          if (!search) return true;
+          const hay = [
+            rec.id,
+            rec.surveyor,
+            ...Object.values(rec.data || {}),
+          ]
+            .join(" ")
+            .toLowerCase();
+          return hay.includes(search);
+        });
+
+        if (filtered.length === 0) {
+          tbody.innerHTML = "";
+          emptyBox.classList.remove("hidden");
+          return;
+        }
+        emptyBox.classList.add("hidden");
+
+        tbody.innerHTML = filtered
+          .map((rec) => {
+            const timeStr = rec.timestamp
+              ? new Date(rec.timestamp).toLocaleString("id-ID")
+              : "-";
+            const statusBadge =
+              rec.syncStatus === "synced"
+                ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-semibold text-[11px]">Tersinkron</span>`
+                : `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-semibold text-[11px]">Lokal</span>`;
+
+            return `
+              <tr class="hover:bg-slate-50 transition">
+                <td class="px-3 py-2.5 whitespace-nowrap">
+                  <div class="flex items-center gap-1">
+                    <button type="button" onclick="viewRecordDetail('${rec.id}')" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">Detail</button>
+                    <button type="button" onclick="editRecordInSurvey('${rec.id}')" class="px-2 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-semibold">Edit</button>
+                    <button type="button" onclick="deleteRecord('${rec.id}')" class="px-2 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 font-semibold">Hapus</button>
+                  </div>
+                </td>
+                <td class="px-3 py-2.5 whitespace-nowrap text-slate-500">${escapeHtml(timeStr)}</td>
+                <td class="px-3 py-2.5 whitespace-nowrap font-medium">${escapeHtml(rec.surveyor || "-")}</td>
+                <td class="px-3 py-2.5 whitespace-nowrap">${statusBadge}</td>
+                ${previewCols
+                  .map(
+                    (col) =>
+                      `<td class="px-3 py-2.5 max-w-[180px] truncate" title="${escapeHtml(rec.data?.[col] || "")}">${escapeHtml(rec.data?.[col] || "-")}</td>`,
+                  )
+                  .join("")}
+                ${fieldNames.length > 6 ? `<td class="px-3 py-2.5 text-slate-400">...</td>` : ""}
+              </tr>
+            `;
+          })
+          .join("");
+      }
+
+      function viewRecordDetail(id) {
+        const rec = SURVEY_RECORDS.find((r) => r.id === id);
+        if (!rec) return;
+        const fieldNames = getAllFieldNames();
+        document.getElementById("detailModalTitle").textContent =
+          rec.data?.["Nama Responden"] || rec.id;
+        document.getElementById("detailModalMeta").textContent =
+          `ID: ${rec.id} • Petugas: ${rec.surveyor || "-"} • ${new Date(rec.timestamp).toLocaleString("id-ID")}`;
+
+        const allKeys = Array.from(
+          new Set([...fieldNames, ...Object.keys(rec.data || {})]),
+        );
+        document.getElementById("detailModalBody").innerHTML = allKeys
+          .map(
+            (k) => `
+            <div class="py-2.5 flex flex-col sm:flex-row sm:justify-between gap-1">
+              <span class="font-semibold text-slate-600 sm:w-1/2">${escapeHtml(k)}</span>
+              <span class="text-slate-900 sm:w-1/2 sm:text-right break-words">${escapeHtml(rec.data?.[k] || "-")}</span>
+            </div>
+          `,
+          )
+          .join("");
+        document.getElementById("recordDetailModal").classList.remove("hidden");
+      }
+
+      function closeRecordDetailModal() {
+        document.getElementById("recordDetailModal").classList.add("hidden");
+      }
+
+      function editRecordInSurvey(id) {
+        const rec = SURVEY_RECORDS.find((r) => r.id === id);
+        if (!rec) return;
+        resetSurvey();
+        editingRecordId = rec.id;
+        document.getElementById("editingRecordBadge").classList.remove("hidden");
+        document.getElementById("surveyorNameInput").value = rec.surveyor || "";
+
+        const form = document.getElementById("surveyForm");
+        Object.entries(rec.data || {}).forEach(([key, val]) => {
+          const el = form.elements[key];
+          if (!el) return;
+          if (el.dataset && el.dataset.checkboxHidden) {
+            el.value = val;
+            const selected = String(val || "")
+              .split(", ")
+              .filter(Boolean);
+            const box = el.closest("[data-checkbox-group]");
+            if (box) {
+              box.querySelectorAll('input[type="checkbox"]').forEach((cb) => {
+                cb.checked = selected.includes(cb.value);
+                const lbl = cb.closest("label");
+                if (lbl) {
+                  lbl.classList.toggle("border-emerald-500", cb.checked);
+                  lbl.classList.toggle("bg-emerald-50/50", cb.checked);
+                }
+              });
+            }
+          } else {
+            el.value = val;
+            el.dispatchEvent(new Event("input"));
+          }
+        });
+        updateKKVisibility();
+        switchMode("survey");
+      }
+
+      function deleteRecord(id) {
+        if (!confirm("Hapus data survei ini dari tabel lokal?")) return;
+        SURVEY_RECORDS = SURVEY_RECORDS.filter((r) => r.id !== id);
+        saveRecordsToStorage();
+        renderAdminTable();
+      }
+
+      function clearAllRecords() {
+        if (SURVEY_RECORDS.length === 0) return;
+        if (
+          !confirm(
+            `Yakin ingin menghapus SEMUA (${SURVEY_RECORDS.length}) data lokal? Pastikan Anda sudah melakukan Export CSV/Excel terlebih dahulu.`,
+          )
+        )
+          return;
+        SURVEY_RECORDS = [];
+        saveRecordsToStorage();
+        renderAdminTable();
+      }
+
+      async function syncAllPending() {
+        const scriptUrl = getScriptUrl();
+        if (
+          !scriptUrl ||
+          scriptUrl === "PASTE_URL_WEB_APP_ANDA_DI_SINI" ||
+          !scriptUrl.startsWith("http")
+        ) {
+          openConfigModal();
+          return;
+        }
+        const pending = SURVEY_RECORDS.filter((r) => r.syncStatus !== "synced");
+        if (pending.length === 0) {
+          alert("Semua data lokal sudah tersinkron dengan Google Sheets.");
+          return;
+        }
+        let ok = 0;
+        let fail = 0;
+        for (const rec of pending) {
+          try {
+            const payload = new URLSearchParams(rec.data || {});
+            const resp = await fetch(scriptUrl, {
+              method: "POST",
+              body: payload,
+              redirect: "follow",
+            });
+            const json = await resp.json();
+            if (json.result === "success") {
+              rec.syncStatus = "synced";
+              ok++;
+            } else {
+              fail++;
+            }
+          } catch {
+            fail++;
+          }
+        }
+        saveRecordsToStorage();
+        renderAdminTable();
+        alert(`Sinkronisasi selesai: ${ok} berhasil, ${fail} gagal.`);
+      }
+
+      // ================= EXPORT & IMPORT (SESUAI TABEL DATA) =================
+      function downloadBlob(content, filename, mimeType) {
+        const blob = new Blob([content], { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      }
+
+      function csvCell(val) {
+        const s = String(val ?? "");
+        if (/[",\n\r;]/.test(s)) {
+          return `"${s.replace(/"/g, '""')}"`;
+        }
+        return s;
+      }
+
+      function buildRowsMatrix(records) {
+        const cols = getTableColumns();
+        const rows = records.map((rec) =>
+          cols.map((col) => {
+            if (col === "ID") return rec.id || "";
+            if (col === "Waktu Input") return rec.timestamp || "";
+            if (col === "Petugas Lapangan") return rec.surveyor || "";
+            if (col === "Status Sync") return rec.syncStatus || "local";
+            return rec.data?.[col] ?? "";
+          }),
+        );
+        return { cols, rows };
+      }
+
+      function exportDataCSV() {
+        const { cols, rows } = buildRowsMatrix(SURVEY_RECORDS);
+        const lines = [
+          cols.map(csvCell).join(","),
+          ...rows.map((r) => r.map(csvCell).join(",")),
+        ];
+        const csvContent = "\uFEFF" + lines.join("\r\n");
+        const dateTag = new Date().toISOString().slice(0, 10);
+        downloadBlob(
+          csvContent,
+          `data-survei-mustahik-${dateTag}.csv`,
+          "text/csv;charset=utf-8;",
+        );
+      }
+
+      function downloadTemplateCSV() {
+        const cols = getTableColumns();
+        const csvContent = "\uFEFF" + cols.map(csvCell).join(",") + "\r\n";
+        downloadBlob(
+          csvContent,
+          "template-import-survei.csv",
+          "text/csv;charset=utf-8;",
+        );
+      }
+
+      function exportDataExcel() {
+        const { cols, rows } = buildRowsMatrix(SURVEY_RECORDS);
+        const ths = cols
+          .map(
+            (c) =>
+              `<th style="background:#059669;color:#ffffff;font-weight:bold;border:1px solid #cbd5e1;padding:6px;">${escapeHtml(c)}</th>`,
+          )
+          .join("");
+        const trs = rows
+          .map(
+            (r) =>
+              `<tr>${r
+                .map(
+                  (cell) =>
+                    `<td style="border:1px solid #cbd5e1;padding:5px;mso-number-format:'\\@';">${escapeHtml(cell)}</td>`,
+                )
+                .join("")}</tr>`,
+          )
+          .join("");
+
+        const html = `
+          <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
+          <head><meta charset="UTF-8"></head>
+          <body>
+            <table>
+              <thead><tr>${ths}</tr></thead>
+              <tbody>${trs}</tbody>
+            </table>
+          </body>
+          </html>`;
+        const dateTag = new Date().toISOString().slice(0, 10);
+        downloadBlob(
+          html,
+          `data-survei-mustahik-${dateTag}.xls`,
+          "application/vnd.ms-excel;charset=utf-8;",
+        );
+      }
+
+      function exportDataJSON() {
+        const payload = {
+          exportedAt: new Date().toISOString(),
+          brand: BRAND_CONFIG,
+          columns: getTableColumns(),
+          records: SURVEY_RECORDS,
+        };
+        const dateTag = new Date().toISOString().slice(0, 10);
+        downloadBlob(
+          JSON.stringify(payload, null, 2),
+          `backup-data-survei-${dateTag}.json`,
+          "application/json;charset=utf-8;",
+        );
+      }
+
+      function detectCsvDelimiter(firstLine) {
+        let commas = 0;
+        let semis = 0;
+        let inQuotes = false;
+        for (const ch of firstLine) {
+          if (ch === '"') inQuotes = !inQuotes;
+          else if (!inQuotes) {
+            if (ch === ",") commas++;
+            else if (ch === ";") semis++;
+          }
+        }
+        return semis > commas ? ";" : ",";
+      }
+
+      function parseCSV(text) {
+        const clean = text.replace(/^\uFEFF/, "");
+        const firstNewline = clean.search(/\r?\n/);
+        const firstLine = firstNewline === -1 ? clean : clean.slice(0, firstNewline);
+        const delimiter = detectCsvDelimiter(firstLine);
+
+        const rows = [];
+        let row = [];
+        let field = "";
+        let inQuotes = false;
+
+        for (let i = 0; i < clean.length; i++) {
+          const c = clean[i];
+          const next = clean[i + 1];
+          if (inQuotes) {
+            if (c === '"' && next === '"') {
+              field += '"';
+              i++;
+            } else if (c === '"') {
+              inQuotes = false;
+            } else {
+              field += c;
+            }
+          } else {
+            if (c === '"') {
+              inQuotes = true;
+            } else if (c === delimiter) {
+              row.push(field);
+              field = "";
+            } else if (c === "\r" && next === "\n") {
+              row.push(field);
+              rows.push(row);
+              row = [];
+              field = "";
+              i++;
+            } else if (c === "\n" || c === "\r") {
+              row.push(field);
+              rows.push(row);
+              row = [];
+              field = "";
+            } else {
+              field += c;
+            }
+          }
+        }
+        if (field !== "" || row.length > 0) {
+          row.push(field);
+          rows.push(row);
+        }
+        return rows.filter((r) => r.some((cell) => String(cell).trim() !== ""));
+      }
+
+      let pendingImportRecords = [];
+
+      function handleImportFileSelect(event) {
+        const file = event.target.files?.[0];
+        event.target.value = "";
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          try {
+            const content = ev.target.result;
+            const tableFields = getAllFieldNames();
+            let parsedRecords = [];
+            let matchedColsCount = 0;
+
+            if (file.name.toLowerCase().endsWith(".json")) {
+              const json = JSON.parse(content);
+              const list = Array.isArray(json) ? json : json.records || [];
+              parsedRecords = list.map((item) => {
+                if (item.data && typeof item.data === "object") {
+                  return {
+                    id:
+                      item.id ||
+                      "IMP-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6).toUpperCase(),
+                    timestamp: item.timestamp || new Date().toISOString(),
+                    surveyor: item.surveyor || "Import JSON",
+                    syncStatus: item.syncStatus || "local",
+                    data: item.data,
+                  };
+                }
+                const dataObj = {};
+                Object.entries(item).forEach(([k, v]) => {
+                  if (!["ID", "Waktu Input", "Petugas Lapangan", "Status Sync"].includes(k)) {
+                    dataObj[k] = v;
+                  }
+                });
+                return {
+                  id: item.ID || "IMP-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6).toUpperCase(),
+                  timestamp: item["Waktu Input"] || new Date().toISOString(),
+                  surveyor: item["Petugas Lapangan"] || "Import JSON",
+                  syncStatus: item["Status Sync"] || "local",
+                  data: dataObj,
+                };
+              });
+              matchedColsCount = tableFields.length;
+            } else {
+              const matrix = parseCSV(content);
+              if (matrix.length < 2) {
+                alert("File CSV kosong atau tidak memiliki baris data.");
+                return;
+              }
+              const headers = matrix[0].map((h) => h.trim());
+              matchedColsCount = headers.filter((h) =>
+                tableFields.includes(h),
+              ).length;
+
+              for (let r = 1; r < matrix.length; r++) {
+                const cells = matrix[r];
+                const dataObj = {};
+                let recId = "";
+                let recTime = "";
+                let recSurveyor = "";
+                let recStatus = "local";
+
+                headers.forEach((h, idx) => {
+                  const val = cells[idx] ?? "";
+                  if (h === "ID") recId = val;
+                  else if (h === "Waktu Input") recTime = val;
+                  else if (h === "Petugas Lapangan") recSurveyor = val;
+                  else if (h === "Status Sync") recStatus = val || "local";
+                  else if (h) dataObj[h] = val;
+                });
+
+                parsedRecords.push({
+                  id:
+                    recId ||
+                    "IMP-" + Date.now() + "-" + r + "-" + Math.random().toString(36).slice(2, 5).toUpperCase(),
+                  timestamp: recTime || new Date().toISOString(),
+                  surveyor: recSurveyor || "Import CSV",
+                  syncStatus: recStatus === "synced" ? "synced" : "local",
+                  data: dataObj,
+                });
+              }
+            }
+
+            if (parsedRecords.length === 0) {
+              alert("Tidak ada baris data valid yang ditemukan.");
+              return;
+            }
+
+            pendingImportRecords = parsedRecords;
+            document.getElementById("importSummaryText").textContent =
+              `File: ${file.name} • ${parsedRecords.length} baris siap diimport.`;
+            document.getElementById("importColMatchInfo").textContent =
+              `Kolom formulir aktif yang cocok: ${matchedColsCount} dari ${tableFields.length} kolom.`;
+
+            const previewCols = tableFields.slice(0, 5);
+            document.getElementById("importPreviewHead").innerHTML = `
+              <tr>
+                <th class="px-3 py-2 font-bold">Petugas</th>
+                ${previewCols.map((c) => `<th class="px-3 py-2 font-bold truncate max-w-[150px]">${escapeHtml(c)}</th>`).join("")}
+              </tr>`;
+            document.getElementById("importPreviewBody").innerHTML = parsedRecords
+              .slice(0, 5)
+              .map(
+                (rec) => `
+                <tr>
+                  <td class="px-3 py-2">${escapeHtml(rec.surveyor)}</td>
+                  ${previewCols.map((c) => `<td class="px-3 py-2 truncate max-w-[150px]">${escapeHtml(rec.data?.[c] || "-")}</td>`).join("")}
+                </tr>`,
+              )
+              .join("");
+
+            document.getElementById("importModal").classList.remove("hidden");
+          } catch (err) {
+            alert("Gagal membaca file import: " + err.message);
+          }
+        };
+        reader.readAsText(file);
+      }
+
+      function closeImportModal() {
+        pendingImportRecords = [];
+        document.getElementById("importModal").classList.add("hidden");
+      }
+
+      function confirmImportData(mode) {
+        if (pendingImportRecords.length === 0) return;
+        if (mode === "replace") {
+          SURVEY_RECORDS = [...pendingImportRecords];
+        } else {
+          SURVEY_RECORDS = [...pendingImportRecords, ...SURVEY_RECORDS];
+        }
+        saveRecordsToStorage();
+        renderAdminTable();
+        closeImportModal();
+        alert(`Berhasil mengimport ${pendingImportRecords.length || SURVEY_RECORDS.length} data ke tabel!`);
+      }
+
+      // ================= CMS (FORM BUILDER) =================
+      let editingCmsSecIdx = -1;
+      let editingCmsFldSecIdx = -1;
+      let editingCmsFldIdx = -1;
+
+      function saveCmsAndRebuild() {
+        localStorage.setItem(STORAGE_CMS_KEY, JSON.stringify(SECTIONS));
+        buildForm();
+        renderCmsSections();
+      }
+
+      function renderCmsSections() {
+        const container = document.getElementById("cmsSectionsList");
+        if (!container) return;
+        if (SECTIONS.length === 0) {
+          container.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-sm text-slate-500">Belum ada bagian formulir. Klik <strong>+ Tambah Bagian</strong> untuk memulai.</div>`;
+          return;
+        }
+
+        container.innerHTML = SECTIONS.map(
+          (sec, sIdx) => `
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="p-4 sm:p-5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-[11px] font-bold">${escapeHtml(sec.shortTitle)}</span>
+                  <h3 class="font-bold text-slate-800 text-sm sm:text-base">${escapeHtml(sec.title)}</h3>
+                </div>
+                <p class="text-xs text-slate-500 mt-0.5">${escapeHtml(sec.desc || "")}</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5 text-xs">
+                <button type="button" onclick="moveCmsSection(${sIdx}, -1)" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 font-semibold" title="Naik">&uarr;</button>
+                <button type="button" onclick="moveCmsSection(${sIdx}, 1)" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 font-semibold" title="Turun">&darr;</button>
+                <button type="button" onclick="openCmsSectionModal(${sIdx})" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 font-semibold text-slate-700">Edit Bagian</button>
+                <button type="button" onclick="openCmsFieldModal(${sIdx}, -1)" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold">+ Pertanyaan</button>
+                <button type="button" onclick="deleteCmsSection(${sIdx})" class="px-2.5 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 font-semibold">Hapus</button>
+              </div>
+            </div>
+            <div class="divide-y divide-slate-100">
+              ${
+                (sec.fields || []).length === 0
+                  ? `<p class="p-4 text-xs text-slate-400 italic">Belum ada pertanyaan di bagian ini.</p>`
+                  : sec.fields
+                      .map(
+                        (f, fIdx) => `
+                <div class="px-4 py-3 flex flex-wrap items-center justify-between gap-2 hover:bg-slate-50/80">
+                  <div class="min-w-0 flex-1">
+                    <p class="text-xs sm:text-sm font-semibold text-slate-800 truncate">${escapeHtml(f.name)}</p>
+                    <p class="text-[11px] text-slate-500">
+                      Tipe: <span class="font-semibold text-slate-700">${escapeHtml(f.currency ? "currency" : f.type)}</span>
+                      • ${f.req ? '<span class="text-red-600 font-semibold">Wajib</span>' : "Opsional"}
+                      ${f.opts ? `• ${f.opts.length} pilihan` : ""}
+                    </p>
+                  </div>
+                  <div class="flex items-center gap-1 text-xs">
+                    <button type="button" onclick="moveCmsField(${sIdx}, ${fIdx}, -1)" class="px-2 py-1 rounded-lg border border-slate-200 hover:bg-slate-100">&uarr;</button>
+                    <button type="button" onclick="moveCmsField(${sIdx}, ${fIdx}, 1)" class="px-2 py-1 rounded-lg border border-slate-200 hover:bg-slate-100">&darr;</button>
+                    <button type="button" onclick="openCmsFieldModal(${sIdx}, ${fIdx})" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 font-semibold text-slate-700">Edit</button>
+                    <button type="button" onclick="deleteCmsField(${sIdx}, ${fIdx})" class="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 font-semibold text-red-700">Hapus</button>
+                  </div>
+                </div>`,
+                      )
+                      .join("")
+              }
+            </div>
+          </div>
+        `,
+        ).join("");
+      }
+
+      function openCmsSectionModal(idx) {
+        editingCmsSecIdx = idx;
+        const isEdit = idx >= 0;
+        const sec = isEdit ? SECTIONS[idx] : { shortTitle: "", title: "", desc: "" };
+        document.getElementById("cmsSecModalTitle").textContent = isEdit
+          ? "Edit Bagian Survei"
+          : "Tambah Bagian Survei";
+        document.getElementById("cmsSecShortTitle").value = sec.shortTitle || "";
+        document.getElementById("cmsSecTitle").value = sec.title || "";
+        document.getElementById("cmsSecDesc").value = sec.desc || "";
+        document.getElementById("cmsSectionModal").classList.remove("hidden");
+      }
+
+      function closeCmsSectionModal() {
+        document.getElementById("cmsSectionModal").classList.add("hidden");
+      }
+
+      function saveCmsSection() {
+        const shortTitle = document.getElementById("cmsSecShortTitle").value.trim();
+        const title = document.getElementById("cmsSecTitle").value.trim();
+        const desc = document.getElementById("cmsSecDesc").value.trim();
+        if (!shortTitle || !title) {
+          alert("Label singkat dan Judul Bagian wajib diisi.");
+          return;
+        }
+        if (editingCmsSecIdx >= 0) {
+          SECTIONS[editingCmsSecIdx].shortTitle = shortTitle;
+          SECTIONS[editingCmsSecIdx].title = title;
+          SECTIONS[editingCmsSecIdx].desc = desc;
+        } else {
+          SECTIONS.push({ shortTitle, title, desc, fields: [] });
+        }
+        closeCmsSectionModal();
+        saveCmsAndRebuild();
+      }
+
+      function deleteCmsSection(idx) {
+        if (!confirm(`Hapus bagian "${SECTIONS[idx].title}" beserta seluruh pertanyaannya?`))
+          return;
+        SECTIONS.splice(idx, 1);
+        saveCmsAndRebuild();
+      }
+
+      function moveCmsSection(idx, dir) {
+        const target = idx + dir;
+        if (target < 0 || target >= SECTIONS.length) return;
+        const [item] = SECTIONS.splice(idx, 1);
+        SECTIONS.splice(target, 0, item);
+        saveCmsAndRebuild();
+      }
+
+      function toggleCmsOptionsBox() {
+        const type = document.getElementById("cmsFldType").value;
+        document
+          .getElementById("cmsFldOptsBox")
+          .classList.toggle("hidden", type !== "select" && type !== "checkbox");
+      }
+
+      function openCmsFieldModal(sIdx, fIdx) {
+        editingCmsFldSecIdx = sIdx;
+        editingCmsFldIdx = fIdx;
+        const isEdit = fIdx >= 0;
+        const f = isEdit
+          ? SECTIONS[sIdx].fields[fIdx]
+          : { name: "", type: "text", req: false, ph: "", opts: [] };
+
+        document.getElementById("cmsFldModalTitle").textContent = isEdit
+          ? "Edit Pertanyaan"
+          : "Tambah Pertanyaan";
+        document.getElementById("cmsFldName").value = f.name || "";
+        document.getElementById("cmsFldType").value = f.currency
+          ? "currency"
+          : f.type || "text";
+        document.getElementById("cmsFldReq").checked = !!f.req;
+        document.getElementById("cmsFldPh").value = f.ph || "";
+        document.getElementById("cmsFldOpts").value = (f.opts || []).join("\n");
+        toggleCmsOptionsBox();
+        document.getElementById("cmsFieldModal").classList.remove("hidden");
+      }
+
+      function closeCmsFieldModal() {
+        document.getElementById("cmsFieldModal").classList.add("hidden");
+      }
+
+      function saveCmsField() {
+        const name = document.getElementById("cmsFldName").value.trim();
+        const rawType = document.getElementById("cmsFldType").value;
+        const req = document.getElementById("cmsFldReq").checked;
+        const ph = document.getElementById("cmsFldPh").value.trim();
+        const optsRaw = document.getElementById("cmsFldOpts").value;
+
+        if (!name) {
+          alert("Nama pertanyaan wajib diisi.");
+          return;
+        }
+
+        const existing =
+          editingCmsFldIdx >= 0
+            ? SECTIONS[editingCmsFldSecIdx].fields[editingCmsFldIdx]
+            : {};
+
+        const newField = {
+          ...existing,
+          name,
+          type: rawType === "currency" ? "number" : rawType,
+          req,
+        };
+        if (ph) newField.ph = ph;
+        else delete newField.ph;
+
+        if (rawType === "currency") {
+          newField.currency = true;
+          newField.min = 0;
+        } else {
+          delete newField.currency;
+        }
+
+        if (rawType === "select" || rawType === "checkbox") {
+          const opts = optsRaw
+            .split(/\r?\n/)
+            .map((s) => s.trim())
+            .filter(Boolean);
+          if (opts.length === 0) {
+            alert("Masukkan minimal satu pilihan.");
+            return;
+          }
+          newField.opts = opts;
+        } else {
+          delete newField.opts;
+        }
+
+        if (editingCmsFldIdx >= 0) {
+          SECTIONS[editingCmsFldSecIdx].fields[editingCmsFldIdx] = newField;
+        } else {
+          SECTIONS[editingCmsFldSecIdx].fields.push(newField);
+        }
+        closeCmsFieldModal();
+        saveCmsAndRebuild();
+      }
+
+      function deleteCmsField(sIdx, fIdx) {
+        if (!confirm(`Hapus pertanyaan "${SECTIONS[sIdx].fields[fIdx].name}"?`))
+          return;
+        SECTIONS[sIdx].fields.splice(fIdx, 1);
+        saveCmsAndRebuild();
+      }
+
+      function moveCmsField(sIdx, fIdx, dir) {
+        const fields = SECTIONS[sIdx].fields;
+        const target = fIdx + dir;
+        if (target < 0 || target >= fields.length) return;
+        const [item] = fields.splice(fIdx, 1);
+        fields.splice(target, 0, item);
+        saveCmsAndRebuild();
+      }
+
+      function resetCmsToDefault() {
+        if (
+          !confirm(
+            "Kembalikan seluruh struktur formulir ke template default Survei Mustahik?",
+          )
+        )
+          return;
+        SECTIONS = cloneDefaultSections();
+        saveCmsAndRebuild();
+      }
+
+      function exportCmsBundle() {
+        const bundle = {
+          exportedAt: new Date().toISOString(),
+          brand: BRAND_CONFIG,
+          sections: SECTIONS,
+        };
+        downloadBlob(
+          JSON.stringify(bundle, null, 2),
+          "konfigurasi-cms-survei.json",
+          "application/json;charset=utf-8;",
+        );
+      }
+
+      function importCmsBundle(event) {
+        const file = event.target.files?.[0];
+        event.target.value = "";
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          try {
+            const parsed = JSON.parse(ev.target.result);
+            if (parsed.brand) {
+              BRAND_CONFIG = { ...DEFAULT_BRAND, ...parsed.brand };
+              localStorage.setItem(
+                STORAGE_BRAND_KEY,
+                JSON.stringify(BRAND_CONFIG),
+              );
+              applyBrandConfig();
+            }
+            if (Array.isArray(parsed.sections) && parsed.sections.length > 0) {
+              SECTIONS = parsed.sections;
+              saveCmsAndRebuild();
+            }
+            alert("Konfigurasi CMS & Profil Lembaga berhasil diimport!");
+          } catch (err) {
+            alert("File konfigurasi tidak valid: " + err.message);
+          }
+        };
+        reader.readAsText(file);
+      }
+
+      // ================= INIT APP =================
+      const savedSurveyor = localStorage.getItem(STORAGE_SURVEYOR_KEY);
+      if (savedSurveyor) {
+        document.getElementById("surveyorNameInput").value = savedSurveyor;
+      }
+      document
+        .getElementById("surveyorNameInput")
+        .addEventListener("input", (e) => {
+          localStorage.setItem(STORAGE_SURVEYOR_KEY, e.target.value);
+        });
+
+      applyBrandConfig();
+      updateRecordBadges();
       buildForm();
     </script>
   </body>
