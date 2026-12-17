@@ -1844,8 +1844,7 @@ function doPost(e) {
         const url = getScriptUrl();
         const invalid =
           !url ||
-          url ===
-            "https://script.google.com/macros/s/AKfycbynGJqIuA_UpygCNcUO2125XW-PDkKMB-X3QUf2F9xMfQSYfEC0VtaTnH2uG4SI5GouEw/exec" ||
+          url === "PASTE_URL_WEB_APP_ANDA_DI_SINI" ||
           !url.startsWith("http");
         document
           .getElementById("urlWarningBanner")
@@ -1855,10 +1854,7 @@ function doPost(e) {
       function openConfigModal() {
         const current = getScriptUrl();
         document.getElementById("modalScriptUrl").value =
-          current ===
-          "https://script.google.com/macros/s/AKfycbynGJqIuA_UpygCNcUO2125XW-PDkKMB-X3QUf2F9xMfQSYfEC0VtaTnH2uG4SI5GouEw/exec"
-            ? ""
-            : current;
+          current === "PASTE_URL_WEB_APP_ANDA_DI_SINI" ? "" : current;
         document.getElementById("configModal").classList.remove("hidden");
       }
 
@@ -1907,8 +1903,7 @@ function doPost(e) {
           const scriptUrl = getScriptUrl();
           if (
             !scriptUrl ||
-            scriptUrl ===
-              "https://script.google.com/macros/s/AKfycbynGJqIuA_UpygCNcUO2125XW-PDkKMB-X3QUf2F9xMfQSYfEC0VtaTnH2uG4SI5GouEw/exec" ||
+            scriptUrl === "PASTE_URL_WEB_APP_ANDA_DI_SINI" ||
             !scriptUrl.startsWith("http")
           ) {
             openConfigModal();
@@ -1933,10 +1928,12 @@ function doPost(e) {
           try {
             const formData = new FormData(e.target);
             const respondenName = formData.get("Nama Responden") || "";
+            const payload = new URLSearchParams(formData);
 
             const response = await fetch(scriptUrl, {
               method: "POST",
-              body: formData,
+              body: payload,
+              redirect: "follow",
             });
 
             const text = await response.text();
@@ -1969,7 +1966,11 @@ function doPost(e) {
               );
             }
           } catch (err) {
-            showErrorAlert("Gagal Mengirim Data", err.message);
+            const msg =
+              err.message === "Failed to fetch"
+                ? 'Koneksi diblokir CORS atau gagal terhubung ke Google Apps Script. Pastikan pada Google Apps Script: (1) Deploy > Manage deployments > Who has access disetel ke "Anyone" (Siapa saja), (2) sudah klik Deploy versi baru setelah edit kode, dan (3) fungsi doPost(e) tidak error.'
+                : err.message;
+            showErrorAlert("Gagal Mengirim Data", msg);
           } finally {
             btn.disabled = false;
             btnText.textContent = "Kirim Data Survei";
